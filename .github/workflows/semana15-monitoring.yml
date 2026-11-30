@@ -1,0 +1,30 @@
+name: Semana 15 - Validacion tecnica de monitoreo
+on:
+  push:
+    branches: [semana15-observabilidad-laboratorio]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build-and-monitoring-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Compilar backend sin conectar a Aiven
+        working-directory: backend
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B -DskipTests package
+      - name: Validar configuración de Prometheus y reglas
+        run: |
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
+      - name: Validar sintaxis Docker Compose
+        env:
+          GRAFANA_ADMIN_PASSWORD: local-ci-not-a-real-secret
+        run: docker compose -f docker-compose.monitoring.yml config --quiet
