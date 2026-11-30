@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: UTP Delicias Peruanas
+    orgId: 1
+    folder: Delicias Peruanas
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 15
+    options:
+      path: /var/lib/grafana/dashboards
