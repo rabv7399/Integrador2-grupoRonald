@@ -46,8 +46,34 @@
   </section>
   <section class="panel">
    <div class="encabezado"><h2>Listado de tickets</h2><button id="actualizar" type="button" class="secundario">Actualizar</button></div>
-   <div class="tabla"><table><thead><tr><th>Código</th><th>Fecha de registro</th><th>Título</th><th>Módulo</th><th>Prioridad</th><th>Estado</th><th>Reportado por</th></tr></thead><tbody id="tickets"><tr><td colspan="7">Cargando...</td></tr></tbody></table></div>
+   <div class="tabla"><table><thead><tr><th>Código</th><th>Fecha de registro</th><th>Título</th><th>Módulo</th><th>Prioridad</th><th>Estado</th><th>Reportado por</th><th>Gestión</th></tr></thead><tbody id="tickets"><tr><td colspan="8">Cargando...</td></tr></tbody></table></div>
    <p class="mensaje" id="mensajeListado" role="status"></p>
+  </section>
+
+  <section class="panel" id="gestionPanel" hidden>
+   <h2>Atención y seguimiento del incidente</h2>
+   <p class="subtitulo">Selecciona un ticket del listado y registra su avance. Cada actualización queda en el historial.</p>
+   <p id="ticketSeleccionado" class="mensaje" role="status">Selecciona un ticket.</p>
+   <form id="formGestion">
+    <label>Nuevo estado
+     <select id="nuevoEstado" required>
+      <option value="">Seleccionar estado</option>
+      <option>En Diagnóstico</option>
+      <option>Resuelto</option>
+      <option>Cerrado</option>
+     </select>
+    </label>
+    <label>Equipo responsable
+     <select id="responsableGestion" required><option value="">Seleccionar responsable</option></select>
+    </label>
+    <label class="completo">Diagnóstico, acciones o solución aplicada
+     <textarea id="observacionGestion" required maxlength="3000" rows="4" placeholder="Documenta qué se hizo, qué se comprobó y el resultado."></textarea>
+    </label>
+    <button type="submit">Guardar avance</button>
+   </form>
+   <p id="mensajeGestion" class="mensaje" role="status"></p>
+   <h3>Historial de atención</h3>
+   <div class="tabla"><table><thead><tr><th>Fecha</th><th>Estado anterior</th><th>Estado nuevo</th><th>Responsable</th><th>Observación</th><th>Registrado por</th></tr></thead><tbody id="historialGestion"></tbody></table></div>
   </section>
  </section>
 </main><footer>Proyecto Delicias Peruanas · Gestión de incidentes · ITIL</footer>
