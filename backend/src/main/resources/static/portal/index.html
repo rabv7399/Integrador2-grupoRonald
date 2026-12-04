@@ -29,7 +29,7 @@
         <h1>Los sabores del Perú, <em>en nuestra mesa.</em></h1>
         <p>Un recorrido por la costa, sierra y selva: del rocoto relleno y el ceviche a los anticuchos, juanes y bebidas tradicionales.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="#carta">Explorar la carta <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="#nosotros">Conocer el restaurante</a></div>
-        <div class="hero-foot"><span>✦ Recetas tradicionales del proyecto original</span><span>✦ Precios y disponibilidad actualizados</span></div>
+        <div class="hero-foot"><span>✦ Gastronomía peruana auténtica</span><span>✦ Precios y disponibilidad actualizados</span></div>
       </div>
       <div class="hero-visual">
         <div class="hero-photo" role="img" aria-label="Presentación gastronómica de platos peruanos">
@@ -43,12 +43,12 @@
     <div class="container highlight-grid">
       <div><span class="highlight-icon" aria-hidden="true">🍲</span><span><strong>Identidad peruana</strong><small>Sabores representativos</small></span></div>
       <div><span class="highlight-icon" aria-hidden="true">🍽️</span><span><strong>Menú para compartir</strong><small>Almuerzos, cenas y bebidas</small></span></div>
-      <div><span class="highlight-icon" aria-hidden="true">📱</span><span><strong>Atención digital</strong><small>Servicios en evolución</small></span></div>
+      <div><span class="highlight-icon" aria-hidden="true">📱</span><span><strong>Atención digital</strong><small>Pedidos, reservas y atención</small></span></div>
     </div>
   </section>
-  <section class="signature-section" aria-label="Platos destacados de nuestro proyecto original">
+  <section class="signature-section" aria-label="Nuestros platos destacados">
     <div class="container">
-      <div class="signature-head"><div><span class="section-kicker">Lo nuestro</span><h2>Sabores que cuentan historias</h2></div><p>La identidad gastronómica de Delicias Peruanas, recuperada del proyecto Botanero Venta.</p></div>
+      <div class="signature-head"><div><span class="section-kicker">Lo nuestro</span><h2>Sabores que cuentan historias</h2></div><p>Una selección de sabores peruanos para disfrutar y compartir.</p></div>
       <div class="signature-grid">
         <a href="#carta" class="signature-tile signature-rocoto"><div><small>ESPECIALIDAD AREQUIPEÑA</small><strong>Rocoto relleno</strong><span>Ver almuerzos ↗</span></div></a>
         <a href="#carta" class="signature-tile signature-ceviche"><div><small>SABOR DE NUESTRA COSTA</small><strong>Ceviche peruano</strong><span>Explorar carta ↗</span></div></a>
@@ -58,14 +58,11 @@
   </section>
   <section id="carta" class="section menu-section">
     <div class="container">
-      <div class="section-head"><div><span class="section-kicker">La carta · Delicias Peruanas</span><h2>¿Qué te apetece hoy?</h2><p>Precios, nombres e imágenes actualizados desde el panel de Administración. Los platos desactivados ya no se ofrecen en nuestra carta actual.</p></div><span class="live-indicator" id="catalogStatus" aria-live="polite">Conectando con el catálogo…</span></div>
-      <p class="catalog-caption">Aviso de métodos de pago: en esta demostración, POS aplica un recargo del 4% y redondeo hacia arriba a S/ 0.50 sobre el total de la orden. El importe definitivo se informa antes del cobro y requiere aceptación. No se aplica ese recargo a efectivo, Yape o Transferencia.</p>
-      <div class="catalog-source-note"><span class="source-dot live"></span><span><strong>Registrado en el sistema:</strong> precio y disponibilidad reales de MySQL.</span><span class="source-dot original"></span><span><strong>Carta original:</strong> precio histórico referencial, pendiente de validación; no se puede pedir todavía.</span></div>
+      <div class="section-head"><div><span class="section-kicker">Nuestra carta</span><h2>¿Qué te apetece hoy?</h2><p>Descubre nuestros platos, bebidas y precios disponibles. La carta se actualiza desde el restaurante.</p></div><span class="live-indicator" id="catalogStatus" aria-live="polite">Conectando con el catálogo…</span></div>
+      <p class="catalog-caption">Información de pago: si se aplica un cargo por uso de POS, el importe final se informará antes de confirmar el cobro.</p>
+      <p class="catalog-source-note">Nuestra carta se actualiza según la disponibilidad del restaurante.</p>
       <div class="menu-tools">
-        <div class="catalog-modes" role="group" aria-label="Origen de la carta">
-          <button type="button" data-mode="completa" class="mode-button" aria-pressed="false">Carta histórica y sistema</button>
-          <button type="button" data-mode="sistema" class="mode-button active" aria-pressed="true">Carta actual del restaurante</button>
-        </div>
+        
         <label class="menu-search-label" for="menuSearch"><span aria-hidden="true">⌕</span><input type="search" id="menuSearch" autocomplete="off" placeholder="Buscar platos o bebidas" aria-label="Buscar platos o bebidas"></label>
       </div>
       <div class="filter-row" role="group" aria-label="Filtrar carta">
