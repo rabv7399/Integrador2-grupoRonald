@@ -40,5 +40,13 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      - name: Validar sintaxis del frontend
+        run: |
+          node --check src/main/resources/static/portal/site.js
+          node --check src/main/resources/static/operacion/operacion.js
+          node --check src/main/resources/static/ayuda/ayuda.js
+          node --check src/main/resources/static/soa-demo/demo.js
+          node --check src/main/resources/static/soa-demo/operaciones-extra.js
+
       - name: Compilar y ejecutar pruebas Maven
         run: mvn -B -ntp clean verify
