@@ -18,11 +18,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final org.springframework.core.env.Environment environment;
 
     public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            org.springframework.core.env.Environment environment
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.environment = environment;
     }
 
     @Bean
@@ -60,8 +63,16 @@ public class SecurityConfig {
 
                         // Portal gastronómico público APF3, sin acceso a operaciones protegidas
                         // Los HTML de diagnostico requieren rol administrativo.
-                        .requestMatchers("/tecnico/**", "/soa-demo/index.html")
+                        .requestMatchers("/tecnico/**")
                         .hasRole("ADMIN")
+                        .requestMatchers("/soa-demo/index.html")
+                        .access((authentication, context) ->
+                            new org.springframework.security.authorization.AuthorizationDecision(
+                                environment.acceptsProfiles(org.springframework.core.env.Profiles.of("soa-demo"))
+                                || authentication.get().getAuthorities().stream()
+                                    .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()))
+                            )
+                        )
 
                         // CSS y JavaScript compartidos con la operacion publica.
                         .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
