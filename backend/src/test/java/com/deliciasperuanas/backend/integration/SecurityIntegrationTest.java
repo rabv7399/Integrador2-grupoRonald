@@ -334,7 +334,7 @@ class SecurityIntegrationTest {
         mockMvc.perform(patch("/api/incidentes/1")
                 .header("Authorization","Bearer "+tokenCliente)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\\"estado\\":\\"Cerrado\\",\\"comentario\\":\\"Intento sin permiso\\"}"))
+                .content("{\"estado\":\"Cerrado\",\"comentario\":\"Intento sin permiso\"}")
                 .andExpect(status().isForbidden());
     }
 
