@@ -174,8 +174,8 @@ function destacarDesdeCatalogo(){
 }
 async function loadCatalog(silencioso=false){
   if(!silencioso){
-    setStatus('Consultando catálogo REST…');
-    catalogGrid.replaceChildren(textNode('div','loading-state','Cargando productos desde Spring Boot…'));
+    setStatus('Actualizando nuestra carta…');
+    catalogGrid.replaceChildren(textNode('div','loading-state','Preparando nuestra carta…'));
   }
   try{
     const [ps,cs]=await Promise.all([getJSON(API.productos),getJSON(API.categorias)]);
@@ -183,11 +183,11 @@ async function loadCatalog(silencioso=false){
     products=ps.filter(p=>p && typeof p==='object');
     categories=cs.filter(c=>c && typeof c==='object');
     categoryChips();showMenu();destacarDesdeCatalogo();
-    setStatus('API conectada · '+products.filter(p=>p.disponible===true).length+' productos publicados');
+    setStatus('Carta actualizada · '+products.filter(p=>p.disponible===true).length+' productos publicados');
   }catch(err){
     if(silencioso)return;
     products=[];categories=[];categoryChips();showMenu();
-    setStatus('API desconectada · Solo referencias históricas',true);
+    setStatus('No pudimos actualizar la carta. Inténtalo nuevamente.',true);
     console.error('No se pudo consultar el catálogo REST:',err);
   }
 }

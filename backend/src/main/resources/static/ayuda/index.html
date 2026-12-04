@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Delicias Peruanas | Centro de ayuda</title><link rel="stylesheet" href="./ayuda.css"><script defer src="./ayuda.js"></script></head>
+<body><header class="header"><a href="/portal/index.html">← Delicias Peruanas</a><strong>Centro de ayuda</strong><a href="/operacion/index.html">Mi panel</a></header>
+<main class="layout"><section class="intro"><span>ESTAMOS PARA AYUDARTE</span><h1>Cuéntanos qué ocurrió.</h1><p>Si tienes dificultades con un pedido, reserva o alguna función del sistema, puedes informarlo aquí. Nuestro equipo revisará tu solicitud.</p><p class="note">Solo se registran problemas relacionados con el funcionamiento del sistema.</p></section>
+<section class="panel"><div id="loginArea"><h2>Identifícate para continuar</h2><form id="loginForm"><label>Correo electrónico<input type="email" id="correo" autocomplete="username" required></label><label>Contraseña<input type="password" id="clave" autocomplete="current-password" required></label><button type="submit">Ingresar</button></form></div>
+<div id="reportArea" hidden><div class="account"><p id="cuenta"></p><button type="button" id="salir" class="text-btn">Cerrar sesión</button></div><h2>Informar un problema</h2>
+<form id="ticketForm"><label>¿Dónde ocurrió?<select id="modulo" required><option value="">Selecciona una opción</option><option value="Pedidos">Pedidos</option><option value="Reservas">Reservas</option><option value="Inventario">Inventario</option><option value="Caja">Caja</option><option value="Acceso">Ingreso al sistema</option><option value="Otro">Otra función</option></select></label>
+<label>Asunto<input id="titulo" required maxlength="150" placeholder="Ej.: No puedo registrar una reserva"></label>
+<label>Describe qué ocurrió<textarea id="descripcion" required maxlength="2000" rows="5" placeholder="Indica qué intentaste hacer y qué mensaje viste. No compartas contraseñas." ></textarea></label>
+<button type="submit" id="enviar">Enviar solicitud</button></form></div><p id="mensaje" role="status" aria-live="polite"></p></section></main></body></html>

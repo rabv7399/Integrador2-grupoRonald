@@ -59,7 +59,7 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // Portal gastronómico público APF3, sin acceso a operaciones protegidas
-                        .requestMatchers("/portal/**", "/soa-demo/**").permitAll()
+                        .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**").permitAll()
 
                         // Documentación de la API; las operaciones conservan sus permisos
                         .requestMatchers(
@@ -191,6 +191,12 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/configuracion/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/configuracion/**").hasRole("ADMIN")
+
+                        // Gestión de incidentes: acceso al propio registro y consulta restringida.
+                        .requestMatchers(HttpMethod.GET, "/api/incidentes/**")
+                        .hasAnyRole("ADMIN", "OPERADOR")
+                        .requestMatchers(HttpMethod.POST, "/api/incidentes/**")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "CLIENTE")
 
                         .anyRequest().authenticated()
                 )

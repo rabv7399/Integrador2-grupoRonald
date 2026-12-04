@@ -1,0 +1,8 @@
+/* Vista operativa del restaurante. Los instrumentos técnicos siguen en /soa-demo/. */
+.access-footnote,.login-hint,.side-bottom,.welcome-label,.permissions-box .hint,
+#viewJson,#module-api,.module-label,.ops-order-payment-note {display:none!important}
+.access-message .eyebrow{letter-spacing:.09em}
+.response-banner{border-radius:14px}
+.operacion-ayuda-link{display:block;padding:12px 16px;margin:8px 6px;color:#e7f5eb!important;border:1px solid rgba(255,255,255,.22);border-radius:12px;text-decoration:none;font-weight:600}
+.operacion-ayuda-link:hover,.operacion-ayuda-link:focus-visible{background:rgba(255,255,255,.15)}
+@media(max-width:700px){.access-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
