@@ -39,14 +39,14 @@ function menuGroup(product){
 function imageFor(product){
   const name = normalize(product.nombre);
   const match = legacyCatalog.find(p => normalize(p.nombre)===name);
-  // La imagen que sube Administración prevalece sobre las fotografías históricas.
+  // Las fotografías administradas en el catálogo tienen prioridad.
   if(typeof product.imagenUrl==='string' &&
      /^\/api\/productos\/\d+\/imagen(?:\?v=\d+)?$/.test(product.imagenUrl))
       return {src:product.imagenUrl,icon:menuGroup(product)==='bebidas'?'🥤':'🍽️'};
   let filename = product.__image || (match && match.__image);
   if(!filename){
     const hints = [
-      [/lomo saltado/,'lomo.jpg'],[/rocoto/,'rocoto.jpg'],[/ceviche/,'ceviche.jpg'],
+      [/lomo saltado/,'lomo.jpg'],[/aj[ií] de gallina/,'aji.jpg'],[/rocoto/,'rocoto.jpg'],[/ceviche/,'ceviche.jpg'],
       [/anticucho/,'anticucho.jpg'],[/chaufa/,'chaufa.jpg'],[/chicha morada/,'chicha.jpg'],
       [/huancaina/,'papa.jpg'],[/juane/,'juane.jpg'],[/caldo/,'caldo.jpg']
     ];
