@@ -1,1 +1,14 @@
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#24352e;background:#f6f5f0}*{box-sizing:border-box}body{margin:0}.header{background:#183f31;color:white;padding:18px max(24px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;gap:18px;align-items:center}.header a{color:white;text-decoration:none}.layout{max-width:1080px;margin:64px auto;display:grid;grid-template-columns:1fr 1fr;gap:58px;padding:0 24px}.intro span{font-size:12px;letter-spacing:.15em;color:#a36b3f;font-weight:700}.intro h1{font-family:Georgia,serif;font-size:clamp(36px,5vw,56px);line-height:1.13;margin:18px 0}.intro p{line-height:1.7;color:#54645c}.note{font-size:14px}.panel{background:white;border:1px solid #e2e6df;border-radius:20px;padding:30px;box-shadow:0 15px 45px #183f310e}h2{font-size:21px}form{display:grid;gap:16px}label{display:grid;gap:7px;font-size:14px;font-weight:650}input,select,textarea{width:100%;padding:13px;border:1px solid #bbc9bf;border-radius:9px;font:inherit;background:white}input:focus,select:focus,textarea:focus{outline:2px solid #408e68;outline-offset:1px}button{padding:14px;border:0;background:#216243;border-radius:9px;color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#15482f}button:disabled{opacity:.6}.account{display:flex;justify-content:space-between;align-items:center;gap:12px}.text-btn{background:transparent;color:#216243;text-decoration:underline;padding:4px}#mensaje{line-height:1.5;min-height:24px}#mensaje.error{color:#a02828}#mensaje.ok{color:#216243;font-weight:700}@media(max-width:800px){.layout{grid-template-columns:1fr;margin:35px auto;gap:25px}.header{padding:18px 20px}}
+.seguimiento{border-top:1px solid #e0e8df;margin-top:26px;padding-top:24px}
+.seguimiento-encabezado{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.seguimiento-encabezado h2{margin:0}
+.nota-seguimiento{font-size:13px;line-height:1.5;color:#52675a}
+.tabla-incidentes{overflow:auto;max-width:100%}
+.tabla-incidentes table{border-collapse:collapse;width:100%;min-width:510px;font-size:12px}
+.tabla-incidentes th,.tabla-incidentes td{text-align:left;border-bottom:1px solid #e0e8df;padding:11px 8px;vertical-align:top}
+.tabla-incidentes th{background:#f0f6f1}
+.btn-detalle{padding:8px 10px;font-size:12px;background:#f0f6f1;color:#225d3d;border:1px solid #bfdbc6}
+.detalle-seguimiento{margin-top:14px;padding:15px;border-radius:12px;background:#f4f8f4;border:1px solid #d9e8dd}
+.detalle-seguimiento h3{font-size:15px}
+.detalle-seguimiento li{line-height:1.5;font-size:13px;padding-bottom:8px}
+.estado-soporte{display:inline-block;border-radius:999px;padding:4px 8px;background:#edf3ef;font-size:12px;white-space:nowrap}
