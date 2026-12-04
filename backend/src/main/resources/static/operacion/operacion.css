@@ -12,3 +12,24 @@
 
 #abrirHerramientasTecnicas[hidden]{display:none!important}
 #abrirHerramientasTecnicas{width:calc(100% - 12px);text-align:left;cursor:pointer;background:transparent}
+
+/* Consola de diagnóstico: interfaz independiente de las funciones de restaurante. */
+.diagnostico-consola[hidden]{display:none!important}
+.diag-panel{display:grid;gap:17px;max-width:1100px}
+.diag-panel label{font-weight:650;display:block;margin-bottom:7px}
+.diag-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.diag-header p{margin:6px 0;color:#526d5d;overflow-wrap:anywhere}
+.diag-controls{display:grid;gap:15px;padding:18px;background:#f5f8f4;border-radius:12px;border:1px solid #d9e6dd}
+.diag-controls select{width:100%;background:#fff;min-height:41px}
+.diag-check{display:flex!important;gap:10px;align-items:center;font-size:14px;font-weight:500!important}
+.diag-check input{width:auto}
+.diag-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.diag-stats>div{padding:15px;border:1px solid #dae2dc;border-radius:10px;background:#f7faf8;display:grid;gap:9px}
+.diag-stats span{font-size:12px;color:#597164}
+.diag-stats strong{font-size:20px;overflow-wrap:anywhere}
+#diagEstado[data-ok="si"]{color:#216845}
+#diagEstado[data-ok="no"]{color:#ad4138}
+.diag-url{display:block;background:#f5f7f6;border:1px solid #e0e5e1;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.diag-code{display:block;background:#112c21;color:#e7f8ee;padding:20px;border-radius:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;min-height:56px;font:13px/1.6 ui-monospace,Consolas,monospace}
+.diag-historial{margin:0;padding-left:22px;max-height:260px;overflow:auto;font:12px/1.8 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:760px){.diag-stats{grid-template-columns:1fr}.diag-code{font-size:11px}}
