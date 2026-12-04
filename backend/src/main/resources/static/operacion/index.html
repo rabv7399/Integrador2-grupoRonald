@@ -10,6 +10,7 @@
 <script src="/soa-demo/demo.js" defer></script>
 <script src="/soa-demo/operaciones-extra.js" defer></script>
 <script src="./operacion.js" defer></script>
+<script src="./diagnostico.js" defer></script>
 </head>
 <body>
 <div id="loginView" class="access-view">
@@ -404,6 +405,46 @@
           <pre id="responseJson">Elige una operación del panel y consulta aquí la respuesta JSON.</pre>
           <button type="button" id="clearResponse" class="outline">Limpiar respuesta</button>
           <p class="hint">Los tokens y las contraseñas no se muestran en el laboratorio. Utiliza este apartado para evidencias reales.</p>
+        </div>
+      </section>
+      <section id="module-diagnostico" class="view-module diagnostico-consola" hidden aria-labelledby="diagTitulo">
+        <div class="module-heading">
+          <div><span class="eyebrow">ADMINISTRACIÓN · DIAGNÓSTICO</span><h2 id="diagTitulo">Consola técnica</h2>
+          <p>Inspección de servicios REST, respuestas HTTP y tiempos medidos. Exclusivo para administradores.</p></div>
+        </div>
+        <div class="panel diag-panel">
+          <div class="diag-header">
+            <div><strong>Conexión actual</strong><p id="diagTransporte" aria-live="polite">Detectando transporte…</p></div>
+            <button type="button" id="diagVolver" class="outline">Volver al resumen</button>
+          </div>
+          <form id="diagForm" class="diag-controls">
+            <label for="diagEndpoint">Recurso de la API (solo lectura)
+              <select id="diagEndpoint">
+                <option value="/api/productos">GET /api/productos</option>
+                <option value="/api/categorias">GET /api/categorias</option>
+                <option value="/api/mesas">GET /api/mesas</option>
+                <option value="/api/v1/pedidos">GET /api/v1/pedidos</option>
+                <option value="/api/v1/inventario">GET /api/v1/inventario</option>
+                <option value="/api/v1/ventas/resumen">GET /api/v1/ventas/resumen</option>
+                <option value="/api/incidentes">GET /api/incidentes</option>
+              </select>
+            </label>
+            <label class="diag-check"><input type="checkbox" id="diagSinToken"> Realizar consulta sin JWT (comprobar HTTP 401 cuando el recurso lo requiera)</label>
+            <button type="submit" id="diagConsultar" class="primary">Consultar endpoint</button>
+          </form>
+          <div class="diag-stats">
+            <div><span>Estado HTTP</span><strong id="diagEstado">Sin consulta</strong></div>
+            <div><span>Tiempo de respuesta</span><strong id="diagTiempo">—</strong></div>
+            <div><span>Método</span><strong>GET</strong></div>
+          </div>
+          <label for="diagUrl">URL de solicitud</label><code id="diagUrl" class="diag-url">Sin consulta</code>
+          <label for="diagHeaders">Cabeceras de respuesta (sin credenciales)</label>
+          <pre id="diagHeaders" class="diag-code">Sin consulta</pre>
+          <label for="diagJson">Cuerpo JSON / mensaje técnico</label>
+          <pre id="diagJson" class="diag-code" tabindex="0">Elige un recurso y selecciona Consultar endpoint.</pre>
+          <p id="diagNota" class="hint" role="status">Los códigos 401/403/409/500 se muestran sin ocultar su significado técnico. Nunca se presentan contraseñas ni JWT.</p>
+          <h3>Últimas operaciones de esta sesión</h3>
+          <ol id="diagHistorial" class="diag-historial"><li>Sin solicitudes registradas.</li></ol>
         </div>
       </section>
       <footer class="dashboard-footer">Delicias Peruanas · Gestión del restaurante</footer>
