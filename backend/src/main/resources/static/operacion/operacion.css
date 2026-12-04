@@ -6,3 +6,6 @@
 .operacion-ayuda-link{display:block;padding:12px 16px;margin:8px 6px;color:#e7f5eb!important;border:1px solid rgba(255,255,255,.22);border-radius:12px;text-decoration:none;font-weight:600}
 .operacion-ayuda-link:hover,.operacion-ayuda-link:focus-visible{background:rgba(255,255,255,.15)}
 @media(max-width:700px){.access-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* No presentar herramientas ni términos de diagnóstico al personal. */
+.ops-technical-tools, #module-api, .module-label, .side-menu [data-module='api'] {display:none!important}
