@@ -33,3 +33,27 @@
 .diag-code{display:block;background:#112c21;color:#e7f8ee;padding:20px;border-radius:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;min-height:56px;font:13px/1.6 ui-monospace,Consolas,monospace}
 .diag-historial{margin:0;padding-left:22px;max-height:260px;overflow:auto;font:12px/1.8 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 @media(max-width:760px){.diag-stats{grid-template-columns:1fr}.diag-code{font-size:11px}}
+
+/* Gestión de incidentes: tablero administrativo y seguimiento auditado */
+.incidentes-panel{display:grid;gap:14px;max-width:1200px}
+#incEditor[hidden]{display:none!important}
+.incidentes-filtros{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.incidentes-filtros label{min-width:150px;flex:1;display:grid;gap:6px}
+.incidentes-filtros select{min-height:39px}
+.incidentes-tabla{overflow-x:auto}
+.incidentes-tabla table{width:100%;min-width:850px;border-collapse:collapse;font-size:12px}
+.incidentes-tabla td,.incidentes-tabla th{padding:12px 8px;border-bottom:1px solid #dfe6df;text-align:left;vertical-align:top}
+.incidentes-tabla th{background:#eff5f0}
+.inc-abrir{background:transparent;border:1px solid #a6c7b0;color:#216443;border-radius:8px;padding:8px 10px;cursor:pointer}
+.inc-badge{display:inline-flex;align-items:center;padding:4px 8px;background:#eef5ee;border-radius:999px;white-space:nowrap}
+.inc-detalle{white-space:pre-wrap;color:#415a4c}
+.inc-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.inc-form label{display:grid;gap:7px}
+.inc-form select,.inc-form textarea{width:100%}
+.inc-comentario,.inc-acciones{grid-column:1/-1}
+.inc-acciones{display:flex;gap:12px;flex-wrap:wrap}
+.inc-historial{border-top:1px solid #e2ebe2;padding-top:17px}
+.inc-historial ol{padding-left:25px;line-height:1.7;font-size:13px}
+.inc-historial li{padding:5px 0}
+#incMensaje{min-height:20px}
+@media(max-width:770px){.inc-form{grid-template-columns:1fr}.inc-comentario,.inc-acciones{grid-column:auto}}
