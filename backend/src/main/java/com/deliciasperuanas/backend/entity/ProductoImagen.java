@@ -15,7 +15,7 @@ public class ProductoImagen {
     private Producto producto;
 
     @Lob @Basic(fetch=FetchType.LAZY)
-    @Column(name="contenido",nullable=false)
+    @Column(name="contenido",nullable=false,columnDefinition="LONGBLOB")
     private byte[] contenido;
 
     @Column(name="tipo_mime",nullable=false,length=30)
