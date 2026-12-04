@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const headline=document.getElementById('responseHeadline');
  const translate=(value)=>{
   const s=String(value||'');
+  if(/(?:GET|POST|PUT|PATCH|DELETE)\s+\/api\/[^\s]+/i.test(s) && /operaci[oó]n completada|HTTP\s*2\d\d/i.test(s))return 'Información actualizada correctamente.';
   if(/\b(401|unauthorized|token jwt requerido)\b/i.test(s))return 'Tu sesión ha terminado. Vuelve a iniciar sesión.';
   if(/\b(403|forbidden|sin permisos)\b/i.test(s))return 'No tienes permiso para realizar esta operación.';
   if(/\b(409|conflict|superposici[oó]n)\b/i.test(s))return 'La operación no pudo completarse porque hay un conflicto. Revisa los datos e inténtalo de nuevo.';
