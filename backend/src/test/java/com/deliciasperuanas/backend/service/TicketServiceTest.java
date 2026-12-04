@@ -19,6 +19,8 @@ class TicketServiceTest {
  @Mock TicketRepository tickets;
  @Mock PrioridadRepository prioridades;
  @Mock EstadoTicketRepository estados;
+ @Mock AsignadoARepository asignados;
+ @Mock HistorialTicketRepository historial;
  @InjectMocks TicketService servicio;
 
  @Test void crearTicketAsignaCodigoPrioridadEstadoYUsuario() {
@@ -38,4 +40,63 @@ class TicketServiceTest {
   assertNotNull(creado.fechaRegistro());
   verify(tickets).saveAndFlush(any(Ticket.class));
  }
+
+ @Test void gestionarTicketRegistraResponsableEstadoPrioridadEHistorial() {
+  Ticket ticket=new Ticket();
+  ReflectionTestUtils.setField(ticket,"id",7L);
+  ReflectionTestUtils.setField(ticket,"fechaRegistro",java.time.LocalDateTime.now());
+  ticket.setCodigo("INC-000007");
+  ticket.setTitulo("Error en reservas");
+  ticket.setDescripcion("No se puede reservar");
+  ticket.setModuloAfectado("Reservas");
+  ticket.setUsuarioReporta("cliente@test.pe");
+  ticket.setEstado(new EstadoTicket("Abierto"));
+  ticket.setPrioridad(new Prioridad("P3","Normal",240));
+  var responsable=new AsignadoA("Mesa de ayuda",1,"Atención inicial");
+  when(tickets.findById(7L)).thenReturn(Optional.of(ticket));
+  when(estados.findByNombreEstado("En Diagnóstico"))
+      .thenReturn(Optional.of(new EstadoTicket("En Diagnóstico")));
+  when(prioridades.findByNivelNombre("P2"))
+      .thenReturn(Optional.of(new Prioridad("P2","Alto",60)));
+  when(asignados.findById(1L)).thenReturn(Optional.of(responsable));
+  when(tickets.save(ticket)).thenReturn(ticket);
+
+  var actualizado=servicio.actualizar(7L,
+      new com.deliciasperuanas.backend.dto.ActualizarTicketRequest(
+          "En Diagnóstico","P2",1L,"Se inició el análisis del servicio"),
+      "admin@delicias.local");
+
+  assertEquals("En Diagnóstico",actualizado.estado());
+  assertEquals("P2",actualizado.prioridad());
+  assertEquals("Mesa de ayuda",actualizado.asignadoA());
+  var captor=org.mockito.ArgumentCaptor.forClass(HistorialTicket.class);
+  verify(historial).save(captor.capture());
+  assertEquals("Abierto",captor.getValue().getEstadoAnterior());
+  assertEquals("En Diagnóstico",captor.getValue().getEstadoNuevo());
+  assertEquals("admin@delicias.local",captor.getValue().getRealizadoPor());
+ }
+
+ @Test void noPermiteCerrarSinResolver() {
+  Ticket ticket=new Ticket();
+  ticket.setEstado(new EstadoTicket("Abierto"));
+  ticket.setPrioridad(new Prioridad("P3","Normal",240));
+  when(tickets.findById(7L)).thenReturn(Optional.of(ticket));
+  var error=assertThrows(org.springframework.web.server.ResponseStatusException.class,
+      ()->servicio.actualizar(7L,
+          new com.deliciasperuanas.backend.dto.ActualizarTicketRequest(
+              "Cerrado",null,null,"Se quiere saltar el procedimiento"),
+          "admin@delicias.local"));
+  assertEquals(409,error.getStatusCode().value());
+  verify(historial,never()).save(any(HistorialTicket.class));
+ }
+
+ @Test void noExponeHistorialDeOtroUsuario() {
+  Ticket ticket=new Ticket();
+  ticket.setUsuarioReporta("cliente@delicias.local");
+  when(tickets.findById(7L)).thenReturn(Optional.of(ticket));
+  var error=assertThrows(org.springframework.web.server.ResponseStatusException.class,
+      ()->servicio.historial(7L,"otro@delicias.local",false));
+  assertEquals(403,error.getStatusCode().value());
+ }
+
 }
