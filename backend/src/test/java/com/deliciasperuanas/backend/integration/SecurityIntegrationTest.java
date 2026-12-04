@@ -320,4 +320,22 @@ class SecurityIntegrationTest {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void clientesPuedenVerSoloSusIncidentesYNoGestionarLosAjenos() throws Exception {
+        mockMvc.perform(get("/api/incidentes/mios")
+                .header("Authorization","Bearer "+tokenCliente))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/incidentes")
+                .header("Authorization","Bearer "+tokenCliente))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/incidentes/responsables")
+                .header("Authorization","Bearer "+tokenCliente))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/incidentes/1")
+                .header("Authorization","Bearer "+tokenCliente)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\\"estado\\":\\"Cerrado\\",\\"comentario\\":\\"Intento sin permiso\\"}"))
+                .andExpect(status().isForbidden());
+    }
+
 }
