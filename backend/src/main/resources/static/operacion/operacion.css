@@ -9,3 +9,6 @@
 
 /* No presentar herramientas ni términos de diagnóstico al personal. */
 .ops-technical-tools, #module-api, .module-label, .side-menu [data-module='api'] {display:none!important}
+
+#abrirHerramientasTecnicas[hidden]{display:none!important}
+#abrirHerramientasTecnicas{width:calc(100% - 12px);text-align:left;cursor:pointer;background:transparent}
