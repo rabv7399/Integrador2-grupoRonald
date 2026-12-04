@@ -177,7 +177,7 @@
       </section>
 
       <section id="module-reservations" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">SERVICIO S04 · MESAS</span><h2>Reservas de mesas</h2><p>Registra reservas y prueba la detección de horarios superpuestos.</p></div><span class="module-label"></span></div>
+        <div class="module-heading"><div><span class="eyebrow">RESERVAS · MESAS</span><h2>Reservas de mesas</h2><p>Registra reservas y comprueba la disponibilidad de cada mesa.</p></div><span class="module-label"></span></div>
         <div class="panel">
           <form id="reserveForm">
             <label>Nombre del cliente<input id="reserveName" required value="Cliente"></label>
@@ -197,7 +197,7 @@
       </section>
 
       <section id="module-stock" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">SERVICIO S05 · PORCIONES</span><h2>Inventario de platos</h2><p>Control de porciones preparadas, reservadas y vendidas.</p></div><span class="module-label">/PUT</span></div>
+        <div class="module-heading"><div><span class="eyebrow">INVENTARIO · PORCIONES</span><h2>Inventario de platos</h2><p>Control de porciones preparadas, reservadas y vendidas.</p></div><span class="module-label">/PUT</span></div>
         <div class="panel">
           <label>Seleccionar producto<select id="stockProduct"></select></label>
           <div class="buttons"><button type="button" id="getStock" class="primary">Consultar inventario</button></div>
@@ -272,7 +272,7 @@
       </section>
 
       <section id="module-sales" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">CAJA · S06 VENTAS</span><h2>Cobrar y emitir ticket</h2><p>El cobro requiere un pedido confirmado y todos sus platos listos.</p></div><span class="module-label">PEN · 4 MEDIOS</span></div>
+        <div class="module-heading"><div><span class="eyebrow">CAJA · COBROS</span><h2>Cobrar y emitir ticket</h2><p>El cobro requiere un pedido confirmado y todos sus platos listos.</p></div><span class="module-label">PEN · 4 MEDIOS</span></div>
         <div class="panel">
           <button type="button" id="refreshSalesOrders" class="outline">Ver pedidos pendientes de cobro</button>
           <div id="cashOrders" class="command-list"></div>
@@ -284,8 +284,8 @@
           <label id="cashReferenceWrap" hidden>Referencia de Yape / voucher POS<input id="cashReference" maxlength="80" placeholder="Código de operación / voucher"></label>
           <div class="buttons"><button type="button" id="cashCharge" class="primary" disabled>Cobrar y generar ticket</button></div>
           <div class="ops-receipt-lookup"><label>Consultar un ticket ya cobrado (ID de pedido)<input type="number" id="cashReceiptId" min="1" placeholder="Ej.: 1"></label><button type="button" id="cashReprint" class="outline">Ver o reimprimir ticket pagado</button></div>
-          <p class="hint">El ticket se abre en otra pestaña. Utiliza «Imprimir» y «Guardar como PDF». Es un comprobante interno académico, no una boleta tributaria.</p>
-          <p class="hint">Yape, POS y Transferencia se registran manualmente; esta demo no procesa pagos bancarios. En POS, el recargo y el redondeo se muestran y aceptan ANTES de cobrar; el precio del plato no se modifica.</p>
+          <p class="hint">El ticket se abre en otra pestaña. Utiliza «Imprimir» y «Guardar como PDF». Es un comprobante interno del restaurante; no sustituye una boleta o factura electrónica.</p>
+          <p class="hint">Yape, POS y Transferencia se registran manualmente; el sistema registra la forma de pago declarada, sin conexión bancaria automática. En POS, el recargo y el redondeo se muestran y aceptan ANTES de cobrar; el precio del plato no se modifica.</p>
           <div class="ops-section-label"><strong>Cuadre de caja y ventas por fecha</strong><span>Efectivo, Yape, POS y Transferencia por separado</span></div>
           <label>Fecha a consultar<input type="date" id="cashReportDate"></label>
           <button id="cashReportRefresh" class="outline" type="button">Consultar ventas del día</button>
@@ -311,7 +311,7 @@
 
 
       <section id="module-salesDaily" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">CAJA · S06 VENTAS REGISTRADAS</span><h2>Ventas del día · detalle por producto</h2><p>Registro real de productos en pedidos PAGADOS. Consulta la fecha para ver cantidad, precio guardado y subtotal; sin incluir órdenes todavía pendientes.</p></div><span class="module-label"></span></div>
+        <div class="module-heading"><div><span class="eyebrow">CAJA · VENTAS REGISTRADAS</span><h2>Ventas del día · detalle por producto</h2><p>Registro real de productos en pedidos PAGADOS. Consulta la fecha para ver cantidad, precio guardado y subtotal; sin incluir órdenes todavía pendientes.</p></div><span class="module-label"></span></div>
         <div class="panel">
           <div class="ops-daily-filter"><label>Seleccionar fecha<input id="dailySalesDate" type="date"></label>
             <button type="button" id="dailySalesRefresh" class="primary">Consultar ventas de la fecha</button>
@@ -343,7 +343,7 @@
       </section>
 
       <section id="module-productsAdmin" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">ADMINISTRACIÓN · S02</span><h2>Platos y bebidas (CRUD)</h2><p>Crear, consultar, modificar y desactivar o eliminar productos.</p></div><span class="module-label">ADMIN</span></div>
+        <div class="module-heading"><div><span class="eyebrow">ADMINISTRACIÓN · CATÁLOGO</span><h2>Platos y bebidas (CRUD)</h2><p>Crear, consultar, modificar y desactivar o eliminar productos.</p></div><span class="module-label">ADMIN</span></div>
         <div class="panel">
           <label>Producto existente<select id="productManageSelect"><option value="">Nuevo producto</option></select></label>
           <div class="two"><label>Código<input id="productCode" maxlength="50" placeholder="DP-023"></label><label>Nombre<input id="productName" maxlength="150"></label></div>
@@ -357,13 +357,13 @@
             <div id="productImagePreview" class="ops-photo-preview" role="img" aria-label="Fotografía del producto seleccionado">Sin imagen cargada</div>
           </div>
           <div class="buttons"><button type="button" id="productNew" class="outline">Nuevo</button><button type="button" id="productSave" class="primary">Guardar producto</button><button type="button" id="productDisable" class="danger">Desactivar</button><button type="button" id="productDelete" class="danger">Dar de baja del menú</button></div>
-          <p class="hint">Dar de baja desactiva el producto sin borrar sus ventas ni su foto histórica. En el portal público se ocultarán los productos dados de baja; los nombres, precios e imágenes se consultan desde la API actualizada.</p>
+          <p class="hint">Dar de baja desactiva el producto sin borrar sus ventas ni su foto histórica. En el portal público se ocultarán los productos dados de baja; los nombres, precios e imágenes se consultan desde el catálogo actualizado.</p>
           <div id="productAdminList" class="admin-list"></div>
         </div>
       </section>
 
       <section id="module-categoriesAdmin" class="view-module" hidden>
-        <div class="module-heading"><div><span class="eyebrow">ADMINISTRACIÓN · S02</span><h2>Categorías</h2><p>Gestiona almuerzos, cenas y bebidas.</p></div><span class="module-label">ADMIN</span></div>
+        <div class="module-heading"><div><span class="eyebrow">ADMINISTRACIÓN · CATÁLOGO</span><h2>Categorías</h2><p>Gestiona almuerzos, cenas y bebidas.</p></div><span class="module-label">ADMIN</span></div>
         <div class="panel">
           <label>Categoría<select id="categorySelect"><option value="">Nueva categoría</option></select></label>
           <div class="two"><label>Nombre<input id="categoryName"></label><label>Tipo<select id="categoryType"><option value="COMIDA">COMIDA</option><option value="BEBIDA">BEBIDA</option></select></label></div>
