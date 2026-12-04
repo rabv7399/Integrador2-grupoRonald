@@ -45,6 +45,7 @@ jobs:
           node --check src/main/resources/static/portal/site.js
           node --check src/main/resources/static/operacion/operacion.js
           node --check src/main/resources/static/operacion/diagnostico.js
+          node --check src/main/resources/static/operacion/incidentes-operacion.js
           node --check src/main/resources/static/ayuda/ayuda.js
           node --check src/main/resources/static/soa-demo/demo.js
           node --check src/main/resources/static/soa-demo/operaciones-extra.js
