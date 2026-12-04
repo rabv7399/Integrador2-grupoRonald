@@ -298,4 +298,26 @@ class SecurityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"));
     }
+
+    @Test
+    void herramientasTecnicasRequierenAdministrador() throws Exception {
+        mockMvc.perform(get("/tecnico/index.html"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/tecnico/index.html")
+                .header("Authorization", "Bearer " + tokenCliente))
+                .andExpect(status().isForbidden());
+
+        Usuario admin = new Usuario();
+        admin.setNombre("Administrador");
+        admin.setCorreo("admin.seguridad@delicias.local");
+        admin.setPassword(passwordEncoder.encode("ClaveDePruebaSegura123!"));
+        admin.setRol("ADMIN");
+        admin.setActivo(true);
+        admin = usuarioRepository.save(admin);
+        String tokenAdmin = jwtService.generarToken(admin);
+        mockMvc.perform(get("/tecnico/index.html")
+                .header("Authorization", "Bearer " + tokenAdmin))
+                .andExpect(status().isOk());
+    }
+
 }
