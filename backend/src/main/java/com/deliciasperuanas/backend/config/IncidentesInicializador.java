@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 @Configuration
-@Profile({"s14-local", "soa-demo"})
+@Profile({"s14-local", "soa-demo", "local"})
 public class IncidentesInicializador {
  @Bean
  CommandLineRunner catalogosIncidentes(EstadoTicketRepository estados,PrioridadRepository prioridades,AsignadoARepository asignados) {
