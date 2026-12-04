@@ -210,6 +210,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/configuracion/**").hasRole("ADMIN")
 
                         // Gestión de incidentes: acceso al propio registro y consulta restringida.
+                        // El usuario autenticado consulta únicamente sus propias solicitudes.
+                        .requestMatchers(HttpMethod.GET, "/api/incidentes/mios",
+                            "/api/incidentes/*/historial")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/incidentes/responsables")
+                        .hasAnyRole("ADMIN", "OPERADOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/incidentes/*")
+                        .hasAnyRole("ADMIN", "OPERADOR")
+
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/**")
                         .hasAnyRole("ADMIN", "OPERADOR")
                         .requestMatchers(HttpMethod.POST, "/api/incidentes/**")
