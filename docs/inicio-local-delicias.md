@@ -15,8 +15,8 @@ $env:Path = "$env:SystemRoot\System32\WindowsPowerShell\v1.0;$env:Path"
 $env:SPRING_PROFILES_ACTIVE = "local"
 $env:DB_URL = "jdbc:mysql://127.0.0.1:3311/delicias_peruanas"
 $env:DB_USER = "root"
-$env:DB_PASSWORD = "Ronald_7399"
-$env:DELICIAS_LOCAL_PASSWORD = "Ronald_7399"
+$env:DB_PASSWORD = Read-Host "Contraseña de MySQL local"
+$env:DELICIAS_LOCAL_PASSWORD = Read-Host "Contraseña de las cuentas nuevas"
 $env:DDL_AUTO = "update"
 $env:PORT = "8080"
 if (-not $env:JWT_SECRET) {
@@ -47,7 +47,7 @@ Todas las cuentas recién creadas usan la clave de `DELICIAS_LOCAL_PASSWORD`, al
 ## Comprobación de registros
 
 ```powershell
-docker exec delicias-integrado-mysql mysql -uroot -p"Ronald_7399" delicias_peruanas -e "SELECT 'usuarios' tabla,COUNT(*) total FROM usuarios UNION ALL SELECT 'productos',COUNT(*) FROM productos UNION ALL SELECT 'categorias',COUNT(*) FROM categorias UNION ALL SELECT 'mesas',COUNT(*) FROM mesas UNION ALL SELECT 'prioridad',COUNT(*) FROM prioridad;"
+docker exec delicias-integrado-mysql mysql -uroot -p"$env:DB_PASSWORD" delicias_peruanas -e "SELECT 'usuarios' tabla,COUNT(*) total FROM usuarios UNION ALL SELECT 'productos',COUNT(*) FROM productos UNION ALL SELECT 'categorias',COUNT(*) FROM categorias UNION ALL SELECT 'mesas',COUNT(*) FROM mesas UNION ALL SELECT 'prioridad',COUNT(*) FROM prioridad;"
 ```
 
 Portal: `http://localhost:8080/portal/index.html`
