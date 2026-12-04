@@ -59,7 +59,13 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // Portal gastronómico público APF3, sin acceso a operaciones protegidas
-                        .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**", "/tecnico/**").permitAll()
+                        // Los HTML de diagnostico requieren rol administrativo.
+                        .requestMatchers("/tecnico/**", "/soa-demo/index.html")
+                        .hasRole("ADMIN")
+
+                        // CSS y JavaScript compartidos con la operacion publica.
+                        .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
+                        .permitAll()
 
                         // Documentación de la API; las operaciones conservan sus permisos
                         .requestMatchers(
