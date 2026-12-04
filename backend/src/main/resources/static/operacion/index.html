@@ -166,7 +166,7 @@
             <label>Referencia de operación (Idempotency-Key)<input id="orderKey" type="text" readonly></label>
             <button type="button" id="newKey" class="outline">Nueva referencia</button>
             <label>ID del pedido<input type="number" id="orderId" min="1" placeholder="Se completa al seleccionar una comanda"></label>
-            <div class="buttons"><button type="button" id="repeatOrder" class="outline">Repetir solicitud (HTTP 200)</button><button type="button" id="confirmOrder" class="outline" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR">Confirmar pendiente (API)</button><button type="button" id="cancelOrder" class="danger">Cancelar pendiente (API)</button></div>
+            <div class="buttons"><button type="button" id="repeatOrder" class="outline">Consultar nuevamente</button><button type="button" id="confirmOrder" class="outline" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR">Confirmar pedido pendiente</button><button type="button" id="cancelOrder" class="danger">Cancelar pedido pendiente</button></div>
           </details>
           <div class="ops-section-label"><strong>Órdenes en atención · mesas y llevar</strong><span id="ordersSyncStatus">Actualización automática cada 5 segundos</span></div>
           <div id="activeOrders" class="ops-order-grid" aria-live="polite">Consultando pedidos…</div>
@@ -183,7 +183,7 @@
             <div class="three"><label>Inicio<input id="reserveStart" type="time" value="19:00" required></label><label>Fin<input id="reserveEnd" type="time" value="20:00" required></label><label>Personas<input id="reserveCount" type="number" min="1" max="20" value="2" required></label></div>
             <button type="submit" class="primary">Registrar reserva</button>
           </form>
-          <p class="hint">El caso de solapamiento de horarios devuelve HTTP 409 desde el servidor.</p>
+          <p class="hint">Una mesa no puede reservarse dos veces en el mismo horario.</p>
           <div id="reservationsStaffPanel" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR">
             <div class="ops-section-label"><strong>Mesas separadas · agenda de reservas</strong><span id="reservationSyncStatus">Actualización cada 5 segundos</span></div>
             <p class="hint">Las solicitudes pendientes están separadas para un horario específico. No se marcan como ocupadas hasta que se abra un pedido de mesa.</p>
