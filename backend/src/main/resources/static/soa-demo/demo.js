@@ -42,7 +42,7 @@ async function api(url, method='GET', body=null, headers={}) {
 }
 function pedirSesion(){
   if(token)return true;
-  mostrarLocal('Inicia sesión con un usuario de demostración para consumir este servicio protegido.');
+  mostrarLocal('Inicia sesión para utilizar esta función.');
   return false;
 }
 const MODULOS = {
@@ -216,7 +216,7 @@ $('loginForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const boton=$('loginForm').querySelector('button[type="submit"]');
   boton.disabled=true;
-  $('loginMessage').textContent='Validando credenciales con el servicio S01...';
+  $('loginMessage').textContent='Validando tus credenciales...';
   $('loginMessage').classList.remove('error');
   try{
     const resultado=await api('/api/auth/login','POST',{
@@ -535,7 +535,7 @@ function pintarTicket(ventana,venta){
   <tr><td>CAMBIO</td><td class="r">${formatPrice(venta.cambio)}</td></tr>
   <tr><td>MEDIO DE PAGO</td><td class="r">${escapeTicket(venta.medioPago)}</td></tr></table>
   <p>${venta.referenciaPago?'Referencia: '+escapeTicket(venta.referenciaPago):''}</p>
-  <p>Gracias por tu compra.<br><strong>Documento académico; no válido tributariamente</strong></p>
+  <p>Gracias por tu compra.<br><strong>Comprobante interno; no válido como boleta o factura electrónica</strong></p>
   <button onclick="window.print()">Imprimir o guardar como PDF</button></body></html>`;
   ventana.document.open();ventana.document.write(contenido);ventana.document.close();
 }
