@@ -11,6 +11,7 @@
 <script src="/soa-demo/operaciones-extra.js" defer></script>
 <script src="./operacion.js" defer></script>
 <script src="./diagnostico.js" defer></script>
+<script src="./incidentes-operacion.js" defer></script>
 </head>
 <body>
 <div id="loginView" class="access-view">
@@ -73,6 +74,7 @@
       <button type="button" data-module="categoriesAdmin" data-roles="ADMIN"><span>▧</span> Categorías · CRUD</button>
       <button type="button" data-module="usersAdmin" data-roles="ADMIN"><span>♙</span> Usuarios · CRUD</button>
       <button type="button" data-module="settings" data-roles="ADMIN"><span>⚙</span> Configuración</button>
+      <button type="button" data-module="incidentes" data-roles="ADMIN,OPERADOR"><span>☷</span> Gestión de incidentes</button>
       <button type="button" data-module="api" data-roles="SUPERVISOR,ADMIN"><span>{ }</span> Laboratorio REST</button>
     <a class="operacion-ayuda-link" href="/ayuda/index.html">¿Necesitas ayuda?</a>
       <button id="abrirHerramientasTecnicas" type="button" class="operacion-ayuda-link" hidden aria-label="Abrir herramientas de diagnóstico">Herramientas técnicas</button>
@@ -405,6 +407,77 @@
           <pre id="responseJson">Elige una operación del panel y consulta aquí la respuesta JSON.</pre>
           <button type="button" id="clearResponse" class="outline">Limpiar respuesta</button>
           <p class="hint">Los tokens y las contraseñas no se muestran en el laboratorio. Utiliza este apartado para evidencias reales.</p>
+        </div>
+      </section>
+
+      <section id="module-incidentes" class="view-module" hidden aria-labelledby="incidentesTitulo">
+        <div class="module-heading"><div>
+          <span class="eyebrow">SOPORTE · SEGUIMIENTO</span>
+          <h2 id="incidentesTitulo">Gestión de incidentes</h2>
+          <p>Consulta las solicitudes recibidas, asigna responsables y registra cada avance hasta el cierre.</p>
+        </div></div>
+        <div class="panel incidentes-panel">
+          <div class="incidentes-filtros">
+            <label for="incFiltroEstado">Estado
+              <select id="incFiltroEstado">
+                <option value="">Todos los estados</option>
+                <option value="Abierto">Pendiente</option>
+                <option value="En Diagnóstico">En atención</option>
+                <option value="Resuelto">Resuelto</option>
+                <option value="Cerrado">Cerrado</option>
+              </select>
+            </label>
+            <label for="incFiltroPrioridad">Prioridad
+              <select id="incFiltroPrioridad"><option value="">Todas</option>
+                <option>P1</option><option>P2</option><option>P3</option><option>P4</option>
+              </select>
+            </label>
+            <button id="incActualizar" type="button" class="outline">Actualizar tabla</button>
+          </div>
+          <p id="incResumen" class="hint" aria-live="polite">Consultando solicitudes…</p>
+          <div class="incidentes-tabla">
+            <table><thead><tr><th>Código</th><th>Fecha</th><th>Asunto</th><th>Módulo</th>
+              <th>Prioridad</th><th>Estado</th><th>Reportado por</th>
+              <th>Responsable</th><th>Acción</th></tr></thead>
+            <tbody id="incFilas"><tr><td colspan="9">Abre el módulo para consultar los incidentes.</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="panel incidentes-panel" id="incEditor" hidden>
+          <h3 id="incEditorTitulo">Atender incidente</h3>
+          <p id="incDetalle" class="inc-detalle"></p>
+          <form id="incFormulario" class="inc-form">
+            <label for="incEstado">Estado de atención
+              <select id="incEstado" required>
+                <option value="Abierto">Pendiente</option>
+                <option value="En Diagnóstico">En atención</option>
+                <option value="Resuelto">Resuelto</option>
+                <option value="Cerrado">Cerrado</option>
+              </select>
+            </label>
+            <label for="incPrioridad">Prioridad
+              <select id="incPrioridad" required>
+                <option value="P1">P1 · Crítico</option>
+                <option value="P2">P2 · Alto</option>
+                <option value="P3">P3 · Normal</option>
+                <option value="P4">P4 · Bajo</option>
+              </select>
+            </label>
+            <label for="incResponsable">Responsable de atención
+              <select id="incResponsable"><option value="0">Sin asignar</option></select>
+            </label>
+            <label for="incComentario" class="inc-comentario">Observación de atención (obligatoria)
+              <textarea id="incComentario" required minlength="5" maxlength="1500" rows="3"
+                placeholder="Describe el diagnóstico, la solución aplicada o el motivo del cambio."></textarea>
+            </label>
+            <div class="inc-acciones">
+              <button id="incGuardar" class="primary" type="submit">Guardar seguimiento</button>
+              <button id="incCancelar" class="outline" type="button">Cerrar detalle</button>
+            </div>
+          </form>
+          <p id="incMensaje" role="status" aria-live="polite"></p>
+          <div class="inc-historial"><h3>Historial de atención</h3>
+            <ol id="incPasos"><li>Selecciona un ticket para ver el historial.</li></ol>
+          </div>
         </div>
       </section>
       <section id="module-diagnostico" class="view-module diagnostico-consola" hidden aria-labelledby="diagTitulo">
