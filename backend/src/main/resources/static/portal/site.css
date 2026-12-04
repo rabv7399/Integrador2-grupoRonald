@@ -86,3 +86,6 @@
 
 /* Logo local opcional cargado desde Configuración. No alterar el gradiente si faltan fotos. */
 .brand-mark{overflow:hidden}
+
+/* La carta del restaurante utiliza exclusivamente productos publicados. */
+[data-mode='referencia'],[data-mode='historico'],[data-mode='legacy']{display:none!important}
