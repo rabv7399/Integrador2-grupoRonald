@@ -78,7 +78,7 @@ function cardFor(p){
     img.addEventListener('error',()=>img.remove(),{once:true});photo.append(img);
   }
   const available=p.disponible===true;
-  const badge=textNode('span','food-badge'+(reference?' reference':(!available?' unavailable':'')),reference?'Carta original':(available?'En sistema':'No disponible'));
+  const badge=textNode('span','food-badge'+(reference?' reference':(!available?' unavailable':'')),reference?'Carta original':(available?'Disponible':'No disponible'));
   photo.append(badge);
   const body=textNode('div','food-body','');
   const cat=reference?(p.__grupo==='almuerzos'?'Almuerzo':p.__grupo==='cenas'?'Cena':'Bebida'):categoryName(p);
@@ -89,7 +89,7 @@ function cardFor(p){
   const raw=p.precio==null?'':String(p.precio);
   const price=raw===''?NaN:Number(raw);
   footer.append(textNode('strong','',Number.isFinite(price)&&price>0?money.format(price):'Precio por confirmar'));
-  const tag=reference?'Precio histórico · Referencial':(available?'Precio publicado por la API':'Producto no disponible');
+  const tag=reference?'Precio histórico · Referencial':(available?'Precio vigente':'No disponible');
   footer.append(textNode('small','',tag));
   body.append(footer);card.append(photo,body);
   return card;
@@ -98,8 +98,7 @@ function showMenu(){
   catalogGrid.replaceChildren();
   const names=new Set(products.map(p=>normalize(p.nombre)).filter(Boolean));
   const publicados=products.filter(p=>p.disponible===true);
-  const combined=activeMode==='sistema'?publicados:[...publicados,
-    ...legacyCatalog.filter(p=>!names.has(normalize(p.nombre)))];
+  const combined=publicados;
   const query=normalize(menuSearch.value);
   const shown=combined.filter(p=>
     (activeGroup==='todos'||menuGroup(p)===activeGroup)
@@ -183,11 +182,11 @@ async function loadCatalog(silencioso=false){
     products=ps.filter(p=>p && typeof p==='object');
     categories=cs.filter(c=>c && typeof c==='object');
     categoryChips();showMenu();destacarDesdeCatalogo();
-    setStatus('Carta actualizada · '+products.filter(p=>p.disponible===true).length+' productos publicados');
+    setStatus(products.filter(p=>p.disponible===true).length+' opciones disponibles en nuestra carta');
   }catch(err){
     if(silencioso)return;
     products=[];categories=[];categoryChips();showMenu();
-    setStatus('No pudimos actualizar la carta. Inténtalo nuevamente.',true);
+    setStatus('No fue posible actualizar la carta. Inténtalo nuevamente.',true);
     console.error('No se pudo consultar el catálogo REST:',err);
   }
 }
