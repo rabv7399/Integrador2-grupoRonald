@@ -8,4 +8,12 @@
 <form id="ticketForm"><label>¿Dónde ocurrió?<select id="modulo" required><option value="">Selecciona una opción</option><option value="Pedidos">Pedidos</option><option value="Reservas">Reservas</option><option value="Inventario">Inventario</option><option value="Caja">Caja</option><option value="Acceso">Ingreso al sistema</option><option value="Otro">Otra función</option></select></label>
 <label>Asunto<input id="titulo" required maxlength="150" placeholder="Ej.: No puedo registrar una reserva"></label>
 <label>Describe qué ocurrió<textarea id="descripcion" required maxlength="2000" rows="5" placeholder="Indica qué intentaste hacer y qué mensaje viste. No compartas contraseñas." ></textarea></label>
-<button type="submit" id="enviar">Enviar solicitud</button></form></div><p id="mensaje" role="status" aria-live="polite"></p></section></main></body></html>
+<button type="submit" id="enviar">Enviar solicitud</button></form>
+<section class="seguimiento" aria-labelledby="misSolicitudesTitulo">
+  <div class="seguimiento-encabezado"><h2 id="misSolicitudesTitulo">Mis solicitudes de soporte</h2>
+  <button type="button" id="refrescarMisTickets" class="text-btn">Actualizar</button></div>
+  <p class="nota-seguimiento">Consulta aquí el estado de los problemas que has reportado. El equipo de soporte gestiona su resolución.</p>
+  <div class="tabla-incidentes"><table><thead><tr><th>Código</th><th>Asunto</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead>
+  <tbody id="misTickets"><tr><td colspan="5">Consultando solicitudes…</td></tr></tbody></table></div>
+  <div id="detalleSeguimiento" class="detalle-seguimiento" hidden><h3>Historial de atención</h3><ol id="pasosSeguimiento"></ol></div>
+</section></div><p id="mensaje" role="status" aria-live="polite"></p></section></main></body></html>
