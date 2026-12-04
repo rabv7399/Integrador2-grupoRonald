@@ -100,7 +100,7 @@
           <div class="welcome-label">🔒 Acceso seguro según tu perfil</div>
         </div>
         <div class="kpi-grid">
-          <div class="kpi"><span>SERVICIOS INTEGRADOS</span><strong>06</strong><small>Operaciones disponibles</small></div>
+          <div class="kpi"><span>FUNCIONES DISPONIBLES</span><strong>06</strong><small>Operaciones disponibles</small></div>
           <div class="kpi"><span>PRODUCTOS DISPONIBLES</span><strong id="dashboardProductsCount">—</strong><small>Información actualizada</small></div>
           <div class="kpi"><span>MI PERFIL</span><strong id="dashboardRole">—</strong><small>Acceso según permisos</small></div>
         </div>
@@ -161,8 +161,8 @@
           <p class="hint" id="orderFlowHelp">Añade uno o varios platos y pulsa «Enviar pedido a Cocina». El sistema registra y confirma la orden en una sola operación.</p>
           </div>
           <details id="advancedOrderTools" class="ops-technical-tools">
-            <summary>Opciones técnicas APF3 · idempotencia y estados REST</summary>
-            <p class="hint">Estos controles permiten demostrar HTTP 200 y el estado PENDIENTE de pedidos creados por otros clientes. No son necesarios para atender una mesa.</p>
+            <summary>Opciones avanzadas</summary>
+            <p class="hint">Estas opciones corresponden a funciones adicionales de atender una mesa.</p>
             <label>Referencia de operación (Idempotency-Key)<input id="orderKey" type="text" readonly></label>
             <button type="button" id="newKey" class="outline">Nueva referencia</button>
             <label>ID del pedido<input type="number" id="orderId" min="1" placeholder="Se completa al seleccionar una comanda"></label>
@@ -178,7 +178,7 @@
         <div class="module-heading"><div><span class="eyebrow">SERVICIO S04 · MESAS</span><h2>Reservas de mesas</h2><p>Registra reservas y prueba la detección de horarios superpuestos.</p></div><span class="module-label"></span></div>
         <div class="panel">
           <form id="reserveForm">
-            <label>Nombre del cliente<input id="reserveName" required value="Cliente de demostración"></label>
+            <label>Nombre del cliente<input id="reserveName" required value="Cliente"></label>
             <div class="two"><label>Fecha<input id="reserveDate" type="date" required></label><label>ID de mesa<input id="mesaId" type="number" min="1" value="1" required></label></div>
             <div class="three"><label>Inicio<input id="reserveStart" type="time" value="19:00" required></label><label>Fin<input id="reserveEnd" type="time" value="20:00" required></label><label>Personas<input id="reserveCount" type="number" min="1" max="20" value="2" required></label></div>
             <button type="submit" class="primary">Registrar reserva</button>
@@ -405,7 +405,7 @@
           <p class="hint">Los tokens y las contraseñas no se muestran en el laboratorio. Utiliza este apartado para evidencias reales.</p>
         </div>
       </section>
-      <footer class="dashboard-footer">Delicias Peruanas · Ingeniería de Sistemas · APF3 SOA · Prototipo de demostración local</footer>
+      <footer class="dashboard-footer">Delicias Peruanas · Gestión del restaurante</footer>
     </main>
   </div>
 </div>
