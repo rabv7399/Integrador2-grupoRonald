@@ -89,3 +89,6 @@
 
 /* La carta del restaurante utiliza exclusivamente productos publicados. */
 [data-mode='referencia'],[data-mode='historico'],[data-mode='legacy']{display:none!important}
+
+/* Evitar contenido histórico de referencia en la carta al público. */
+[data-mode='completa']{display:none!important}
