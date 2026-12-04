@@ -19,3 +19,27 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  document.querySelectorAll('[data-module="api"]').forEach(n=>{n.hidden=true;n.setAttribute('aria-hidden','true')});
 });
+
+
+// Acceso de diagnóstico exclusivo para Administrador con JWT.
+document.addEventListener('DOMContentLoaded',()=>{
+  const boton=document.getElementById('abrirHerramientasTecnicas');
+  const app=document.getElementById('appView');
+  if(!boton||!app)return;
+  const actualizar=()=>{boton.hidden=Boolean(app.hidden)||typeof rol==='undefined'||rol!=='ADMIN'||!token;};
+  new MutationObserver(actualizar).observe(app,{attributes:true,attributeFilter:['hidden']});
+  actualizar();
+  boton.addEventListener('click',async()=>{
+    if(rol!=='ADMIN'||!token)return;
+    const ventana=window.open('about:blank','_blank');
+    if(!ventana){alert('Permite ventanas emergentes para abrir herramientas técnicas.');return;}
+    ventana.document.write('<p style="font-family:sans-serif;padding:24px">Abriendo herramientas técnicas…</p>');
+    try{
+      const resp=await fetch('/tecnico/index.html',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+      if(!resp.ok)throw new Error('No fue posible abrir las herramientas de diagnóstico.');
+      const pagina=await resp.text();
+      const url=URL.createObjectURL(new Blob([pagina],{type:'text/html'}));
+      ventana.location.replace(url);
+    }catch(error){ventana.close();alert(error.message);}
+  });
+});
