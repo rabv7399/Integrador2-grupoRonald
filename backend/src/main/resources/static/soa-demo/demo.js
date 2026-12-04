@@ -58,6 +58,7 @@ const MODULOS = {
   categoriesAdmin:{titulo:'Categorías · CRUD',servicio:'S02',descripcion:'Mantener almuerzos, cenas y bebidas.'},
   usersAdmin:{titulo:'Usuarios · CRUD',servicio:'S01',descripcion:'Alta, permisos y baja lógica de usuarios.'},
   settings:{titulo:'Configuración del local',servicio:'ADM',descripcion:'Nombre, teléfono y logo.'},
+  incidentes:{titulo:'Gestión de incidentes',servicio:'Soporte',descripcion:'Atención, clasificación y seguimiento de solicitudes.'},
   api:{titulo:'Laboratorio REST',servicio:'JSON',descripcion:'Inspecciona las respuestas de las API.'}
 };
 const PERFILES = {
