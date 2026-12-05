@@ -11,7 +11,7 @@
     'Cerrado':['Cerrado','En Diagnóstico']
   };
   const estado=v=>titulos[v]||v||'—';
-  const valido=()=>typeof rol!=='undefined'&&['ADMIN','OPERADOR'].includes(rol)&&typeof token!=='undefined'&&Boolean(token);
+  const valido=()=>typeof rol!=='undefined'&&rol==='SOPORTE_TI'&&typeof token!=='undefined'&&Boolean(token);
   const fecha=v=>{
     if(!v)return '—';
     const d=new Date(v);
