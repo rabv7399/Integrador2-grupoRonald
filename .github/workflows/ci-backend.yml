@@ -2,7 +2,7 @@ name: CI Backend Java 21
 
 on:
   push:
-    branches: [main, develop, apf3-ci, feature/integracion-frontend-soa-integrador2]
+    branches: [main, develop, apf3-ci, feature/integracion-frontend-soa-integrador2, fix/laboratorio-ti-acceso-total]
   pull_request:
     branches: [main, develop, feature/integracion-frontend-soa-integrador2]
   workflow_dispatch:
