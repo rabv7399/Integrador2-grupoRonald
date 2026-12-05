@@ -18,15 +18,17 @@ public class TicketService {
     private final EstadoTicketRepository estados;
     private final AsignadoARepository asignados;
     private final HistorialTicketRepository historial;
+    private final UsuarioRepository usuarios;
 
     public TicketService(TicketRepository tickets, PrioridadRepository prioridades,
                          EstadoTicketRepository estados, AsignadoARepository asignados,
-                         HistorialTicketRepository historial){
+                         HistorialTicketRepository historial, UsuarioRepository usuarios){
         this.tickets=tickets;
         this.prioridades=prioridades;
         this.estados=estados;
         this.asignados=asignados;
         this.historial=historial;
+        this.usuarios=usuarios;
     }
 
     @Transactional
@@ -52,7 +54,12 @@ public class TicketService {
 
     @Transactional(readOnly=true)
     public List<TicketResponse> listar(){
+        // Los registros antiguos de cuentas CLIENTE quedan conservados pero
+        // nunca aparecen en la bandeja de incidencias técnicas del personal.
         return tickets.findAllByOrderByFechaRegistroDesc().stream()
+            .filter(t -> usuarios.findByCorreo(t.getUsuarioReporta())
+                .filter(u -> Boolean.TRUE.equals(u.getActivo())
+                    && !"CLIENTE".equals(u.getRol())).isPresent())
             .map(TicketResponse::from).toList();
     }
 
