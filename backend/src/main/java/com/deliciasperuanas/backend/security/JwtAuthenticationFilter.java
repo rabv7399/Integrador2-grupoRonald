@@ -1,6 +1,7 @@
 package com.deliciasperuanas.backend.security;
 
 import com.deliciasperuanas.backend.entity.Usuario;
+import com.deliciasperuanas.backend.config.LaboratorioAcceso;
 import com.deliciasperuanas.backend.repository.UsuarioRepository;
 
 import jakarta.servlet.FilterChain;
@@ -16,19 +17,23 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.ArrayList;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
+    private final LaboratorioAcceso laboratorioAcceso;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            UsuarioRepository usuarioRepository
+            UsuarioRepository usuarioRepository,
+            LaboratorioAcceso laboratorioAcceso
     ) {
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;
+        this.laboratorioAcceso = laboratorioAcceso;
     }
 
     @Override
@@ -63,16 +68,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (usuario != null &&
                         Boolean.TRUE.equals(usuario.getActivo())) {
 
-                    SimpleGrantedAuthority authority =
-                            new SimpleGrantedAuthority(
-                                    "ROLE_" + usuario.getRol()
-                            );
+                    List<SimpleGrantedAuthority> permisos = new ArrayList<>();
+                    permisos.add(new SimpleGrantedAuthority("ROLE_" + usuario.getRol()));
+                    // El mismo usuario técnico opera como todos los perfiles solo
+                    // en el servidor y la base de datos exclusivos del laboratorio.
+                    if (laboratorioAcceso.tieneAccesoTotal(usuario)) {
+                        for (String perfil : List.of(
+                                "ADMIN", "MOZO", "COCINERO", "CAJA",
+                                "SUPERVISOR", "OPERADOR")) {
+                            permisos.add(new SimpleGrantedAuthority("ROLE_" + perfil));
+                        }
+                    }
 
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     usuario.getCorreo(),
                                     null,
-                                    List.of(authority)
+                                    permisos
                             );
 
                     SecurityContextHolder.getContext()

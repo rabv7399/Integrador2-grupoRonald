@@ -1,6 +1,7 @@
 package com.deliciasperuanas.backend.service;
 
 import com.deliciasperuanas.backend.dto.*;
+import com.deliciasperuanas.backend.config.LaboratorioAcceso;
 import com.deliciasperuanas.backend.entity.*;
 import com.deliciasperuanas.backend.repository.*;
 import org.springframework.http.HttpStatus;
@@ -29,16 +30,19 @@ public class PedidoService {
     private final MesaRepository mesas;
     private final InventarioService inventario;
     private final AdicionPedidoRepository adiciones;
+    private final LaboratorioAcceso laboratorioAcceso;
 
     public PedidoService(PedidoRepository pedidos, ProductoRepository productos,
                          UsuarioRepository usuarios, MesaRepository mesas,
-                         InventarioService inventario,AdicionPedidoRepository adiciones) {
+                         InventarioService inventario,AdicionPedidoRepository adiciones,
+                         LaboratorioAcceso laboratorioAcceso) {
         this.pedidos = pedidos;
         this.productos = productos;
         this.usuarios = usuarios;
         this.mesas = mesas;
         this.inventario = inventario;
         this.adiciones = adiciones;
+        this.laboratorioAcceso = laboratorioAcceso;
     }
 
     public record ResultadoRegistro(PedidoRespuesta respuesta, boolean creado) {}
@@ -187,7 +191,7 @@ public class PedidoService {
     @Transactional
     public PedidoRespuesta marcarListo(Long pedidoId,Long detalleId,String correo) {
         Usuario usuario=buscarUsuario(correo);
-        if (!"COCINERO".equals(usuario.getRol())) {
+        if (!"COCINERO".equals(usuario.getRol()) && !laboratorioAcceso.tieneAccesoTotal(usuario)) {
             throw error(HttpStatus.FORBIDDEN,"SOLO_COCINA",
                 "Solo el Cocinero puede marcar platos LISTOS");
         }
@@ -214,7 +218,7 @@ public class PedidoService {
     @Transactional
     public PedidoRespuesta marcarEntregado(Long pedidoId,Long detalleId,String correo) {
         Usuario usuario=buscarUsuario(correo);
-        if(!"MOZO".equals(usuario.getRol()))
+        if(!"MOZO".equals(usuario.getRol()) && !laboratorioAcceso.tieneAccesoTotal(usuario))
             throw error(HttpStatus.FORBIDDEN,"SOLO_MOZO",
                 "La entrega solo la registra Mozo");
         Pedido pedido=bloquear(pedidoId);
@@ -400,7 +404,7 @@ public class PedidoService {
 
     private Usuario exigirMozo(String correo){
         Usuario usuario=buscarUsuario(correo);
-        if(!"MOZO".equals(usuario.getRol()))
+        if(!"MOZO".equals(usuario.getRol()) && !laboratorioAcceso.tieneAccesoTotal(usuario))
             throw error(HttpStatus.FORBIDDEN,"SOLO_MOZO",
                 "Solo el Mozo puede editar observaciones o anular un plato");
         return usuario;
@@ -515,10 +519,12 @@ public class PedidoService {
             error(HttpStatus.UNAUTHORIZED,"USUARIO_NO_AUTORIZADO","Cuenta no activa"));
     }
     private boolean personal(Usuario usuario) {
-        return List.of("ADMIN","OPERADOR","MOZO","SUPERVISOR","CAJA","COCINERO").contains(usuario.getRol());
+        return laboratorioAcceso.tieneAccesoTotal(usuario)
+            || List.of("ADMIN","OPERADOR","MOZO","SUPERVISOR","CAJA","COCINERO").contains(usuario.getRol());
     }
     private void verificarPersonal(Usuario usuario) {
-        if (!List.of("ADMIN","OPERADOR","MOZO","SUPERVISOR","CAJA").contains(usuario.getRol())) {
+        if (!laboratorioAcceso.tieneAccesoTotal(usuario)
+                && !List.of("ADMIN","OPERADOR","MOZO","SUPERVISOR","CAJA").contains(usuario.getRol())) {
             throw error(HttpStatus.FORBIDDEN,"OPERACION_RESTRINGIDA",
                 "Solo Mozo, Caja, Supervisor o Administrador confirma pedidos");
         }

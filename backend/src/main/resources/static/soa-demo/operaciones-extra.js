@@ -152,7 +152,7 @@
   }
   async function consultarHistorialFiltrado(){
     if(!token||moduloActual()!=='stock'||
-       !['ADMIN','CAJA','SUPERVISOR'].includes(rol))return;
+       !perfilOperativo('ADMIN','CAJA','SUPERVISOR'))return;
     const fecha=e('stockMovementsDate').value;
     const tipo=e('stockMovementsType').value;
     const query=new URLSearchParams();
@@ -184,11 +184,11 @@
     const stock=await obtenerStock();
     if(!stock||!token||moduloActual()!=='stock')return;
     tablaInventario(stock);
-    if(['ADMIN','CAJA','SUPERVISOR'].includes(rol))
+    if(perfilOperativo('ADMIN','CAJA','SUPERVISOR'))
       await consultarHistorialFiltrado();
   }
   e('stockOutSubmit').addEventListener('click',async()=>{
-    if(!['ADMIN','SUPERVISOR','CAJA'].includes(rol))return;
+    if(!perfilOperativo('ADMIN','SUPERVISOR','CAJA'))return;
     const id=Number(e('stockProduct').value);
     const cantidad=Number(e('stockOutQuantity').value);
     const comentario=e('stockOutReason').value.trim();
@@ -270,7 +270,7 @@
     tiempo.dataset.inicioPlato=item.fechaInicio||p.fechaCreacion;
     if(item.fechaListo)tiempo.dataset.finPlato=item.fechaListo;
     linea.append(nombre,estadoPlato,tiempo);
-    if(rol==='MOZO' &&
+    if(perfilOperativo('MOZO') &&
         p.estado==='CONFIRMADO'&&item.estadoPreparacion==='LISTO'){
       linea.append(boton('✓ Marcar ENTREGADO',async()=>{
         const url='/api/v1/pedidos/'+p.pedidoId+'/detalles/'+item.detalleId+'/entregado';
@@ -281,7 +281,7 @@
           await refrescarOperaciones();}
       },'primary'));
     }
-    if(rol==='MOZO'&&['PENDIENTE','CONFIRMADO'].includes(p.estado)&&
+    if(perfilOperativo('MOZO')&&['PENDIENTE','CONFIRMADO'].includes(p.estado)&&
        item.estadoPreparacion==='PENDIENTE'){
       const clave=p.pedidoId+':'+item.detalleId;
       const abierto=editorPlatoVisible===clave;
@@ -404,7 +404,7 @@
       elemento('strong',moneda(p.total)));
     visor.append(pie);
     const acciones=elemento('div',undefined,'buttons ops-focus-actions');
-    if(['MOZO','CAJA','SUPERVISOR','ADMIN','OPERADOR'].includes(rol)){
+    if(perfilOperativo('MOZO','CAJA','SUPERVISOR','ADMIN','OPERADOR')){
       acciones.append(boton(editorEstado==='agregar'?'Editando platos':' + Agregar platos / bebidas',()=>{
         editorEstado='agregar';visualizarOrdenSeleccionada();
         e('orderProduct').scrollIntoView({behavior:'smooth',block:'center'});
@@ -526,7 +526,7 @@
     if(!r.ok||!Array.isArray(r.data)||moduloActual()!=='orders'||!token)return;
     pedidosEnPantalla=r.data;
     pintarPedidos(r.data);
-    if(['ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR'].includes(rol)){
+    if(perfilOperativo('ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR')){
       await Promise.all([cargarMesas(),consultarDisponibilidad()]);
       await actualizarAgendaMesas();
     }
@@ -559,7 +559,7 @@
   function dibujarCocina(pedidos){
     const vista=e('kitchenOrders');vista.replaceChildren();
     // ADMIN y SUPERVISOR consultan la cola; solo COCINERO puede actualizar LISTO.
-    const soloLectura=rol!=='COCINERO';
+    const soloLectura=!perfilOperativo('COCINERO');
     const aviso=elemento('p',soloLectura
        ? 'Supervisión de cocina · solo lectura. Solo el Cocinero puede marcar LISTO.'
        : 'Vista del Cocinero · marca LISTO únicamente cuando termine la preparación.',
@@ -704,7 +704,7 @@
     card.append(elemento('p',r.estado==='PENDIENTE'
       ? 'Solicitud pendiente; aún no es una reserva confirmada.'
       : 'Reserva registrada para este horario.','ops-reservation-note'));
-    if(['MOZO','SUPERVISOR','ADMIN','OPERADOR'].includes(rol) && r.estado!=='CANCELADA')
+    if(perfilOperativo('MOZO','SUPERVISOR','ADMIN','OPERADOR') && r.estado!=='CANCELADA')
       card.append(boton('Cancelar solicitud',()=>cancelarReservaOperativa(r),'outline'));
     return card;
   }
@@ -730,7 +730,7 @@
         r.cliente,r.fecha,String(r.horaInicio).slice(0,5)+' – '+String(r.horaFin).slice(0,5),
         r.cantidadPersonas,r.estado,''
       ]);
-      if(r.estado!=='CANCELADA'&&['MOZO','SUPERVISOR','ADMIN','OPERADOR'].includes(rol))
+      if(r.estado!=='CANCELADA'&&perfilOperativo('MOZO','SUPERVISOR','ADMIN','OPERADOR'))
         tr.lastChild.append(boton('Cancelar',()=>cancelarReservaOperativa(r),'outline'));
       cuerpo.append(tr);
     }
@@ -867,7 +867,7 @@
     }
   }
   async function actualizarReporte(){
-    if(!['ADMIN','SUPERVISOR','CAJA'].includes(rol))return;
+    if(!perfilOperativo('ADMIN','SUPERVISOR','CAJA'))return;
     const fecha=e('cashReportDate').value||fechaLocal();
     const resultado=await api('/api/v1/ventas/resumen?fecha='+encodeURIComponent(fecha));
     if(resultado.ok)pintarReporte(resultado.data);
@@ -907,7 +907,7 @@
       ' · Actualizado '+new Date().toLocaleTimeString('es-PE');
   }
   async function actualizarVentasDiarias(){
-    if(!['ADMIN','SUPERVISOR','CAJA'].includes(rol))return;
+    if(!perfilOperativo('ADMIN','SUPERVISOR','CAJA'))return;
     const fecha=e('dailySalesDate').value||fechaLocal();
     const respuesta=await api('/api/v1/ventas/detalle-diario?fecha='+encodeURIComponent(fecha));
     if(!token || e('dailySalesDate').value!==fecha)return;
@@ -949,7 +949,7 @@
     }
   }
   async function actualizarResumen(){
-    if(!['ADMIN','CAJA','SUPERVISOR'].includes(rol))return;
+    if(!perfilOperativo('ADMIN','CAJA','SUPERVISOR'))return;
     const r=await api('/api/v1/ventas/resumen');
     if(r.ok)pintarResumenDashboard(r.data);
   }

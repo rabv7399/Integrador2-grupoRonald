@@ -97,3 +97,12 @@
 .seg-accion button:disabled,.seg-resultados button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:950px){.seg-tarjetas{grid-template-columns:1fr}.seg-acciones{grid-template-columns:1fr}}
 @media(max-width:600px){.seg-verificacion{padding:13px}.seg-codigo{font-size:28px}.seg-accion{padding:14px}}
+
+/* Indicador persistente: evita confundir el laboratorio con el restaurante. */
+.lab-env-banner {
+  position:sticky;top:0;z-index:9999;box-sizing:border-box;
+  background:#15593d;color:#fff;text-align:center;padding:9px 12px;
+  font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.08em;
+  border-bottom:2px solid #dfb65f;
+}
+.lab-env-banner[hidden]{display:none}
