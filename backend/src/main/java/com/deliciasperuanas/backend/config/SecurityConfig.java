@@ -148,6 +148,10 @@ public class SecurityConfig {
                                 "/api/mesas/**"
                         ).hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA")
 
+                        // Consulta limitada a número y capacidad, para reservas desde el portal de clientes.
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/mesas")
+                        .hasAnyRole("CLIENTE", "ADMIN", "MOZO", "SUPERVISOR", "CAJA")
+
                         // Reservas: el cliente puede crear; consultas globales y cancelaciones son internas.
                         // Se evita que un cliente lea o cancele reservas ajenas sin identidad vinculada.
                         .requestMatchers(HttpMethod.POST, "/api/reservas/**")
