@@ -3,8 +3,7 @@ package com.deliciasperuanas.backend.integration;
 import com.deliciasperuanas.backend.entity.Usuario;
 import com.deliciasperuanas.backend.repository.*;
 import com.deliciasperuanas.backend.security.JwtService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +43,6 @@ class ReclamosClienteIntegrationTest {
     @Autowired JwtService jwt;
     @Autowired UsuarioRepository usuarios;
     @Autowired PasswordEncoder encoder;
-    @Autowired ObjectMapper json;
     @Autowired ReclamoClienteRepository reclamos;
     @Autowired HistorialReclamoRepository historial;
     String cliente,otroCliente,admin,soporte,mozo;
@@ -76,8 +74,8 @@ class ReclamosClienteIntegrationTest {
                 .andExpect(jsonPath("$.codigo").value(org.hamcrest.Matchers.startsWith("REC-")))
                 .andExpect(jsonPath("$.estado").value("Pendiente"))
                 .andReturn();
-        JsonNode node=json.readTree(result.getResponse().getContentAsString());
-        return node.get("id").asLong();
+        Number id=JsonPath.read(result.getResponse().getContentAsString(),"$.id");
+        return id.longValue();
     }
     @Test
     void clienteGeneraReclamoRestauranteYSoporteNoPuedeVerlo() throws Exception {
