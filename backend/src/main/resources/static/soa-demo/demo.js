@@ -3,6 +3,33 @@
 let token = '';
 let rol = '';
 let correoSesion = '';
+let soportePrivilegiado = false;
+// El modo laboratorio nunca se activa por URL ni por una variable del navegador.
+// Debe ser confirmado por el backend exclusivo de localhost:8081.
+const laboratorioVerificado = (async () => {
+  if(location.port!=='8081'||!['localhost','127.0.0.1'].includes(location.hostname))return false;
+  try {
+    const r=await fetch('/api/laboratorio/estado',{cache:'no-store',credentials:'omit'});
+    if(!r.ok)return false;
+    const info=await r.json();
+    const valido=info.laboratorio===true&&info.puerto===8081
+        && info.base==='delicias_laboratorio';
+    if(valido) {
+      const aviso=document.getElementById('labBanner');
+      if(aviso)aviso.hidden=false;
+      const titulo=document.getElementById('loginTitle');
+      if(titulo)titulo.textContent='Acceso de Soporte TI';
+      const descripcion=document.querySelector('.login-desc');
+      if(descripcion)descripcion.textContent='Usa tu cuenta técnica para verificar el sistema completo con datos ficticios.';
+      const correo=document.getElementById('correo');
+      if(correo&&!correo.value)correo.value='soporte@delicias.local';
+    }
+    return valido;
+  } catch { return false; }
+})();
+function perfilOperativo(...perfiles) {
+  return perfiles.includes(rol) || soportePrivilegiado;
+}
 let listaProductos = [];
 let listaCategorias = [];
 let usuariosAdmin = [];
@@ -89,7 +116,8 @@ const PERFILES = {
 };
 function tienePermiso(nodo) {
   const roles=(nodo.dataset.roles || '').split(',').map(x=>x.trim());
-  return !nodo.dataset.roles || roles.includes(rol);
+  return !nodo.dataset.roles || roles.includes(rol)
+    || (soportePrivilegiado && roles.some(perfil=>perfil && perfil!=='CLIENTE'));
 }
 function abrirModulo(modulo) {
   if(!token || !Object.hasOwn(MODULOS,modulo))return;
@@ -110,14 +138,18 @@ function abrirModulo(modulo) {
   if(modulo==='stock' && $('stockProduct').value)consultarInventarioUI();
 }
 function iniciarPanel(){
-  const perfil=PERFILES[rol];
+  const perfil=soportePrivilegiado
+    ? {titulo:'Soporte TI',saludo:'Laboratorio de operaciones',
+       descripcion:'El mismo sistema del restaurante, conectado únicamente a datos de prueba.',
+       permisos:'Acceso integral de Soporte TI: pedidos, cocina, caja, inventario, administración y gestión de incidentes. Todo queda en el laboratorio.'}
+    : PERFILES[rol];
   if(!perfil)return false;
   $('loginView').hidden=true;
   $('appView').hidden=false;
   $('userName').textContent=perfil.titulo;
-  $('userRole').textContent=rol;
+  $('userRole').textContent=soportePrivilegiado?'SOPORTE TI · LAB':' '+rol;
   $('userMail').textContent=correoSesion;
-  $('dashboardRole').textContent=rol;
+  $('dashboardRole').textContent=soportePrivilegiado?'SOPORTE TI':' '+rol;
   $('welcomeTitle').textContent=perfil.saludo;
   $('welcomeDescription').textContent=perfil.descripcion;
   $('permissionsText').textContent=perfil.permisos;
@@ -141,10 +173,10 @@ function iniciarPanel(){
   history.replaceState(null,'',location.pathname+'#panel');
   consultarCatalogo();
   cargarConfiguracion();
-  if(['ADMIN','CAJA','SUPERVISOR'].includes(rol)) refrescarResumen();
-  if(['ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR'].includes(rol)) cargarMesas();
-  if(rol==='ADMIN') { cargarUsuarios(); cargarCategorias(); }
-  if(rol!=='SOPORTE_TI' && window.iniciarOperaciones)window.iniciarOperaciones();
+  if(perfilOperativo('ADMIN','CAJA','SUPERVISOR')) refrescarResumen();
+  if(perfilOperativo('ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR')) cargarMesas();
+  if(perfilOperativo('ADMIN')) { cargarUsuarios(); cargarCategorias(); }
+  if((rol!=='SOPORTE_TI' || soportePrivilegiado) && window.iniciarOperaciones)window.iniciarOperaciones();
   return true;
 }
 function cerrarSesion(){
@@ -152,7 +184,7 @@ function cerrarSesion(){
   if(window.limpiarVistaPedidos)window.limpiarVistaPedidos();
   if(window.limpiarSeleccionCaja)window.limpiarSeleccionCaja('Selecciona un pedido listo para cobrar.');
   if($('cashReceiptId'))$('cashReceiptId').value='';
-  token='';rol='';correoSesion='';
+  token='';rol='';correoSesion='';soportePrivilegiado=false;
   $('appView').hidden=true;
   $('loginView').hidden=false;
   $('loginMessage').textContent='Sesión finalizada. Ingresa nuevamente para continuar.';
@@ -248,6 +280,7 @@ $('loginForm').addEventListener('submit',async event=>{
       token=resultado.data.token;
       rol=resultado.data.rol;
       correoSesion=resultado.data.correo;
+      soportePrivilegiado=rol==='SOPORTE_TI' && await laboratorioVerificado;
       if(!iniciarPanel())throw new Error('Rol no autorizado para este panel');
       mostrar('POST /api/auth/login',{ok:true,status:resultado.status,data:{
         mensaje:'Inicio de sesión correcto',rol,correo:correoSesion
@@ -321,7 +354,7 @@ $('getStock').addEventListener('click',consultarInventarioUI);
 $('stockProduct').addEventListener('change',consultarInventarioUI);
 $('setStock').addEventListener('click',async()=>{
   if(!pedirSesion())return;
-  if(rol!=='ADMIN')return mostrarLocal('Solo el ADMIN puede modificar el total de porciones. Usa la sesión de administrador.');
+  if(!perfilOperativo('ADMIN'))return mostrarLocal('Solo el ADMIN puede modificar el total de porciones. Usa la sesión de administrador.');
   const id=$('stockProduct').value;
   if(!id)return mostrarLocal('Primero consulta los productos.');
   const value=Number($('prepared').value);
@@ -416,7 +449,7 @@ $('orderTable').addEventListener('change',()=>{
 modoMesa();
 
 async function cargarMesas(){
-  if(!token || !['MOZO','CAJA','SUPERVISOR','ADMIN','OPERADOR'].includes(rol))return;
+  if(!token || !perfilOperativo('MOZO','CAJA','SUPERVISOR','ADMIN','OPERADOR'))return;
   const resultado=await api('/api/mesas');
   if(!resultado.ok || !Array.isArray(resultado.data))return;
   const seleccionado=window.mesaOperativaSeleccionada
@@ -495,7 +528,7 @@ function articuloPedido(p){
     const li=document.createElement('li');
     const descripcion=document.createElement('span');descripcion.textContent=i.cantidad+' × '+i.nombre+' · '+i.estadoPreparacion;
     li.append(descripcion);
-    if(['ADMIN','COCINERO','SUPERVISOR'].includes(rol) &&
+    if(perfilOperativo('ADMIN','COCINERO','SUPERVISOR') &&
       p.estado==='CONFIRMADO' && i.estadoPreparacion==='PENDIENTE'){
       li.append(crearBoton('Marcar LISTO',async()=>{
         const x=await api('/api/v1/pedidos/'+p.pedidoId+'/detalles/'+i.detalleId+'/listo','POST');
@@ -601,7 +634,7 @@ $('cashCharge').addEventListener('click',()=>cobrarPedido(false));
 $('cashReprint').addEventListener('click',()=>cobrarPedido(true));
 
 async function refrescarResumen(){
-  if(!['CAJA','SUPERVISOR','ADMIN'].includes(rol))return;
+  if(!perfilOperativo('CAJA','SUPERVISOR','ADMIN'))return;
   const r=await api('/api/v1/ventas/resumen');
   if(!r.ok)return mostrar('GET /api/v1/ventas/resumen',r);
   $('salesCount').textContent=String(r.data.ventasRegistradas);
@@ -669,7 +702,7 @@ $('productSave').addEventListener('click',async()=>{
   }
 });
 $('productImageUpload').addEventListener('click',async()=>{
-  if(rol!=='ADMIN')return mostrarLocal('Solo Administración puede agregar fotografías.');
+  if(!perfilOperativo('ADMIN'))return mostrarLocal('Solo Administración puede agregar fotografías.');
   const id=Number($('productManageSelect').value);
   const archivo=$('productImageFile').files?.[0];
   if(!id)return mostrarLocal('Guarda primero el producto para obtener su ID.');
@@ -754,7 +787,7 @@ function pintarUsuarios(){
   }
 }
 async function cargarUsuarios(){
-  if(rol!=='ADMIN')return;
+  if(!perfilOperativo('ADMIN'))return;
   const r=await api('/api/v1/usuarios');
   if(r.ok&&Array.isArray(r.data)){usuariosAdmin=r.data;pintarUsuarios();}
   else mostrar('GET /api/v1/usuarios',r);
