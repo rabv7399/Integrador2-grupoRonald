@@ -47,16 +47,16 @@ function pedirSesion(){
 }
 const MODULOS = {
   inicio:{titulo:'Resumen',servicio:'Panel',descripcion:'Tu espacio de trabajo y las funciones autorizadas.'},
-  menu:{titulo:'Carta y productos',servicio:'S02',descripcion:'Consulta platos y categorías del catálogo real.'},
-  orders:{titulo:'Pedidos',servicio:'S03',descripcion:'Registra y consulta pedidos, con control de porciones.'},
-  reservations:{titulo:'Reservas de mesas',servicio:'S04',descripcion:'Gestiona solicitudes de reserva para mesas.'},
-  stock:{titulo:'Inventario',servicio:'S05',descripcion:'Verifica las porciones preparadas, reservadas y vendidas.'},
-  kitchen:{titulo:'Cocina',servicio:'S03',descripcion:'Comandas por plato: pendiente o listo.'},
-  sales:{titulo:'Caja y cobros',servicio:'S06',descripcion:'Registra pagos y emite tickets internos.'},
-  salesDaily:{titulo:'Ventas del día',servicio:'S06',descripcion:'Detalle por producto, unidades y total cobrado por fecha.'},
-  productsAdmin:{titulo:'Productos · CRUD',servicio:'S02',descripcion:'Agregar, modificar o desactivar platos y bebidas.'},
-  categoriesAdmin:{titulo:'Categorías · CRUD',servicio:'S02',descripcion:'Mantener almuerzos, cenas y bebidas.'},
-  usersAdmin:{titulo:'Usuarios · CRUD',servicio:'S01',descripcion:'Alta, permisos y baja lógica de usuarios.'},
+  menu:{titulo:'Carta y productos',servicio:'Carta',descripcion:'Consulta platos y categorías del catálogo real.'},
+  orders:{titulo:'Pedidos',servicio:'Atención',descripcion:'Registra y consulta pedidos, con control de porciones.'},
+  reservations:{titulo:'Reservas de mesas',servicio:'Reservas',descripcion:'Gestiona solicitudes de reserva para mesas.'},
+  stock:{titulo:'Inventario',servicio:'Inventario',descripcion:'Verifica las porciones preparadas, reservadas y vendidas.'},
+  kitchen:{titulo:'Cocina',servicio:'Atención',descripcion:'Comandas por plato: pendiente o listo.'},
+  sales:{titulo:'Caja y cobros',servicio:'Ventas',descripcion:'Registra pagos y emite tickets internos.'},
+  salesDaily:{titulo:'Ventas del día',servicio:'Ventas',descripcion:'Detalle por producto, unidades y total cobrado por fecha.'},
+  productsAdmin:{titulo:'Administrar productos',servicio:'Carta',descripcion:'Agregar, modificar o desactivar platos y bebidas.'},
+  categoriesAdmin:{titulo:'Administrar categorías',servicio:'Carta',descripcion:'Mantener almuerzos, cenas y bebidas.'},
+  usersAdmin:{titulo:'Administrar usuarios',servicio:'Usuarios',descripcion:'Alta, permisos y baja lógica de usuarios.'},
   settings:{titulo:'Configuración del local',servicio:'ADM',descripcion:'Nombre, teléfono y logo.'},
   incidentes:{titulo:'Gestión de incidentes',servicio:'Soporte',descripcion:'Atención, clasificación y seguimiento de solicitudes.'},
   api:{titulo:'Laboratorio REST',servicio:'JSON',descripcion:'Inspecciona las respuestas de las API.'}
@@ -254,8 +254,11 @@ $('loginForm').addEventListener('submit',async event=>{
       }});
     }else{
       token='';rol='';correoSesion='';
-      const mensaje=resultado.ok?'No se reconoce el perfil de esta cuenta.':
-        (resultado.data?.message||resultado.data?.mensaje||'Credenciales incorrectas o error de conexión');
+      const mensaje=resultado.ok?'Esta cuenta no tiene un perfil autorizado.':
+        resultado.status===401?'Correo o contraseña incorrectos. Inténtalo nuevamente.':
+        resultado.status===403?'Esta cuenta no está habilitada. Contacta al administrador.':
+        resultado.status===400?'Revisa el correo y la contraseña ingresados.':
+        'No pudimos iniciar sesión. Inténtalo nuevamente.';
       $('loginMessage').textContent=mensaje;
       $('loginMessage').classList.add('error');
     }
