@@ -2,65 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laboratorio TI · Delicias Peruanas</title>
-<meta name="description" content="Plataforma de verificación aislada para mantenimiento técnico de Delicias Peruanas">
-<link rel="stylesheet" href="./laboratorio.css">
-<script src="./laboratorio.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Delicias Peruanas · Laboratorio TI</title>
+<script defer src="./laboratorio.js"></script>
+<style>
+  body{margin:0;background:#f5f7f5;color:#173d2a;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+  main{max-width:580px;margin:13vh auto;padding:30px;border-radius:14px;background:white;box-shadow:0 8px 30px #173d2a12}
+  h1{margin-top:0}p{line-height:1.6}.estado{font-weight:600}a{color:#125a3b}
+</style>
 </head>
 <body>
-<header class="lab-topbar">
- <a class="brand" href="/laboratorio/index.html"><span class="logo">DP</span><span><strong>Delicias Peruanas</strong><small>Plataforma de Soporte TI</small></span></a>
- <span class="entorno"><span class="dot"></span> LABORATORIO AISLADO · 8081</span>
-</header>
 <main>
- <section class="hero">
-  <div><span class="eyebrow">SOPORTE Y CONTROL DE CALIDAD</span>
-  <h1>Laboratorio de operaciones</h1>
-  <p>Examina las mismas funciones del restaurante con datos de prueba, sin alterar pedidos, ventas o inventario de la empresa.</p></div>
-  <div class="hero-side"><span>MySQL independiente</span><strong id="labEstado">Verificando entorno…</strong><small>Servidor de pruebas: 127.0.0.1:8081</small></div>
- </section>
- <div class="disclaimer"><strong>Modo de pruebas</strong><span>Todo lo que registres aquí es ficticio. El sistema del restaurante permanece separado.</span></div>
- <section id="labLoginArea" class="login-area">
-  <div class="login-card">
-   <div class="card-icon">🔒</div>
-   <span class="eyebrow">ACCESO RESTRINGIDO</span><h2>Iniciar sesión como Soporte TI</h2>
-   <p>Esta consola es exclusiva del equipo de mantenimiento.</p>
-   <form id="labLogin" class="fields">
-    <label for="labEmail">Correo del equipo TI<input type="email" id="labEmail" value="soporte@delicias.local" required autocomplete="username"></label>
-    <label for="labPassword">Contraseña<input id="labPassword" type="password" required autocomplete="current-password" placeholder="Contraseña de Soporte TI"></label>
-    <button id="labEntrar" class="primary" type="submit">Ingresar al laboratorio</button>
-   </form>
-   <p id="labMensaje" class="message" role="status" aria-live="polite">Inicia sesión para comenzar las comprobaciones.</p>
-  </div>
-  <aside class="info-card"><h3>¿Qué podemos comprobar?</h3><p>Acceso al sistema según perfiles, flujo de pedidos, preparación de platos, cobros, control de porciones, reservas y seguridad.</p><ul>
-    <li>El mismo frontend y backend Spring Boot</li><li>Base MySQL exclusiva para pruebas</li><li>Sesiones temporales por perfil</li><li>Sin transferir datos del restaurante</li>
-  </ul></aside>
- </section>
- <section id="labWorkspace" hidden>
-  <div class="lab-heading"><div><span class="eyebrow">EQUIPO TI · PRUEBAS FUNCIONALES</span><h2>Selecciona el perfil que deseas comprobar</h2>
-    <p>La interfaz inferior ejecuta operaciones reales sobre la base de datos del laboratorio.</p></div>
-   <button id="labCerrar" class="secondary" type="button">Cerrar sesión de Soporte TI</button></div>
-  <div class="roles" role="group" aria-label="Perfiles para ejecutar pruebas">
-    <button type="button" data-perfil="ADMIN"><span class="role-icon">⚙</span><strong>Administrador</strong><small>Productos, usuarios y configuración</small></button>
-    <button type="button" data-perfil="MOZO"><span class="role-icon">▣</span><strong>Mozo</strong><small>Pedidos, mesas y entregas</small></button>
-    <button type="button" data-perfil="COCINERO"><span class="role-icon">♨</span><strong>Cocinero</strong><small>Comandas y preparación</small></button>
-    <button type="button" data-perfil="CAJA"><span class="role-icon">▤</span><strong>Caja</strong><small>Cobros y ventas ficticias</small></button>
-    <button type="button" data-perfil="SUPERVISOR"><span class="role-icon">◈</span><strong>Supervisor</strong><small>Inventario y control operativo</small></button>
-    <button type="button" data-perfil="CLIENTE"><span class="role-icon">♙</span><strong>Cliente</strong><small>Carta y reservas de prueba</small></button>
-  </div>
-  <div class="view-bar">
-   <div><span class="view-dot"></span><strong id="labVistaTitulo">Sin perfil seleccionado</strong>
-    <p id="labVistaDetalle">Elige un perfil para abrir su interfaz.</p></div>
-   <span class="view-address">Todas las solicitudes se envían a localhost:8081</span>
-  </div>
-  <div class="frame-wrap" id="labFrameWrap" hidden>
-   <iframe id="labFrame" title="Interfaz operativa de prueba" referrerpolicy="no-referrer" src="about:blank"></iframe>
-  </div>
-  <p id="labResultado" class="message" role="status" aria-live="polite">Sin operaciones realizadas.</p>
-  <div class="tip"><strong>Recomendación:</strong> registra un pedido como Mozo, cámbialo a Listo como Cocinero, confirma la entrega como Mozo y registra el cobro desde Caja. La información permanece únicamente en este laboratorio.</div>
- </section>
+  <small>DELICIAS PERUANAS · SOPORTE TI</small>
+  <h1>Laboratorio independiente</h1>
+  <p>Se abrirá el sistema de gestión habitual, con todos sus módulos y datos de prueba.</p>
+  <p class="estado" id="estado">Verificando el entorno aislado...</p>
+  <p><a href="/operacion/index.html">Abrir el panel original</a></p>
 </main>
-<footer>Delicias Peruanas · Herramientas internas de mantenimiento · No utilizar para operaciones reales</footer>
 </body>
 </html>
