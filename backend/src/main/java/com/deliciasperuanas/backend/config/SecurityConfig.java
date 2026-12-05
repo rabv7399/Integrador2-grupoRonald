@@ -64,19 +64,23 @@ public class SecurityConfig {
                         // Portal gastronómico público APF3, sin acceso a operaciones protegidas
                         // Los HTML de diagnostico requieren rol administrativo.
                         .requestMatchers("/tecnico/**")
-                        .hasRole("ADMIN")
+                        .hasRole("SOPORTE_TI")
                         .requestMatchers("/soa-demo/index.html")
                         .access((authentication, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(
                                 environment.acceptsProfiles(org.springframework.core.env.Profiles.of("soa-demo"))
                                 || authentication.get().getAuthorities().stream()
-                                    .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()))
+                                    .anyMatch(authority -> "ROLE_SOPORTE_TI".equals(authority.getAuthority()))
                             )
                         )
 
                         // CSS y JavaScript compartidos con la operacion publica.
                         .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
                         .permitAll()
+
+                        // Acceso al panel interno: 401 sin sesión, 403 para CLIENTE.
+                        .requestMatchers(HttpMethod.GET, "/api/panel-interno/acceso")
+                        .hasAnyRole("ADMIN", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "OPERADOR", "SOPORTE_TI")
 
                         // Documentación de la API; las operaciones conservan sus permisos
                         .requestMatchers(
@@ -215,14 +219,14 @@ public class SecurityConfig {
                             "/api/incidentes/*/historial")
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/responsables")
-                        .hasAnyRole("ADMIN", "OPERADOR")
+                        .hasRole("SOPORTE_TI")
                         .requestMatchers(HttpMethod.PATCH, "/api/incidentes/*")
-                        .hasAnyRole("ADMIN", "OPERADOR")
+                        .hasRole("SOPORTE_TI")
 
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/**")
-                        .hasAnyRole("ADMIN", "OPERADOR")
+                        .hasRole("SOPORTE_TI")
                         .requestMatchers(HttpMethod.POST, "/api/incidentes/**")
-                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "CLIENTE")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "CLIENTE", "SOPORTE_TI")
 
                         .anyRequest().authenticated()
                 )
