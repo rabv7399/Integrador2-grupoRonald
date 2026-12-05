@@ -526,7 +526,7 @@
     if(!r.ok||!Array.isArray(r.data)||moduloActual()!=='orders'||!token)return;
     pedidosEnPantalla=r.data;
     pintarPedidos(r.data);
-    if(['ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR'].includes(rol)){
+    if(perfilOperativo('ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR')){
       await Promise.all([cargarMesas(),consultarDisponibilidad()]);
       await actualizarAgendaMesas();
     }
