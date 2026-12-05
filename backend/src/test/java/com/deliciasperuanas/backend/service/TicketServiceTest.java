@@ -21,6 +21,7 @@ class TicketServiceTest {
  @Mock EstadoTicketRepository estados;
  @Mock AsignadoARepository asignados;
  @Mock HistorialTicketRepository historial;
+ @Mock UsuarioRepository usuarios;
  @InjectMocks TicketService servicio;
 
  @Test void crearTicketAsignaCodigoPrioridadEstadoYUsuario() {
