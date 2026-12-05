@@ -28,7 +28,9 @@ public class UsuariosAdminController {
     @GetMapping
     @Transactional(readOnly=true)
     public List<UsuarioResponse> listar(){
-        return usuarios.findAll().stream().map(this::dto).toList();
+        return usuarios.findAll().stream()
+            .filter(u -> !"SOPORTE_TI".equals(u.getRol()))
+            .map(this::dto).toList();
     }
 
     @PostMapping
@@ -36,6 +38,8 @@ public class UsuariosAdminController {
     public ResponseEntity<UsuarioResponse> crear(@Valid @RequestBody CrearUsuarioAdmin s){
         String correo=s.correo().trim().toLowerCase(Locale.ROOT);
         validarRol(s.rol());
+        if("soporte@delicias.local".equals(correo))
+            throw error(HttpStatus.FORBIDDEN,"CUENTA_RESERVADA","Cuenta reservada para soporte técnico");
         if(usuarios.existsByCorreo(correo))throw error(HttpStatus.CONFLICT,
             "CORREO_REGISTRADO","Ya existe un usuario con este correo");
         Usuario u=new Usuario();
@@ -51,6 +55,7 @@ public class UsuariosAdminController {
             @Valid @RequestBody EditarUsuarioAdmin s,Authentication auth) {
         validarRol(s.rol());
         Usuario u=buscar(id);
+        impedirModificarCuentaTi(u);
         evitarDesactivarAdminActual(u,auth,s.activo(),s.rol());
         u.setNombre(s.nombre().trim());
         u.setTelefono(s.telefono());
@@ -63,10 +68,16 @@ public class UsuariosAdminController {
     @Transactional
     public UsuarioResponse darDeBaja(@PathVariable Long id,Authentication auth){
         Usuario u=buscar(id);
+        impedirModificarCuentaTi(u);
         evitarDesactivarAdminActual(u,auth,false,u.getRol());
         // Baja lógica: preservar pedidos, reservas y auditoría.
         u.setActivo(false);
         return dto(u);
+    }
+
+    private void impedirModificarCuentaTi(Usuario u){
+        if("SOPORTE_TI".equals(u.getRol()))
+            throw error(HttpStatus.FORBIDDEN,"CUENTA_TECNICA","El personal del restaurante no administra cuentas de soporte");
     }
 
     private Usuario buscar(Long id){
