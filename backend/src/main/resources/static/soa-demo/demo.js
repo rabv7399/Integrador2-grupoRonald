@@ -859,3 +859,35 @@ $('addOrderLine').addEventListener('click',async()=>{
 });
 $('clearOrderLines').addEventListener('click',()=>{carritoPlatos=[];pintarCarrito();consultarDisponibilidad();});
 pintarCarrito();
+
+
+// Permite a Soporte TI comprobar la MISMA interfaz de operaciones dentro de
+// un iframe exclusivo de laboratorio. Se exige perfil laboratorio real,
+// origin igual, JWT firmado y rol valido. Nunca se almacena el token.
+if (location.pathname==='/operacion/index.html'
+    && new URLSearchParams(location.search).get('laboratorio')==='1'
+    && window.parent!==window) {
+  window.addEventListener('message',async event=>{
+    if(event.source!==window.parent || event.origin!==location.origin
+        || event.data?.tipo!=='delicias.lab.sesion')return;
+    const entrada=event.data;
+    if(!['ADMIN','MOZO','COCINERO','CAJA','SUPERVISOR'].includes(entrada.rol)
+        ||typeof entrada.token!=='string'||entrada.token.length<50)return;
+    try{
+      const estado=await fetch('/api/laboratorio/estado',{cache:'no-store'});
+      if(!estado.ok || !(await estado.json()).laboratorio)return;
+      const acceso=await fetch('/api/panel-interno/acceso',{
+        headers:{Authorization:'Bearer '+entrada.token},cache:'no-store'
+      });
+      if(!acceso.ok)return;
+      if(token)cerrarSesion();
+      token=entrada.token;
+      rol=entrada.rol;
+      correoSesion=entrada.correo;
+      if(!iniciarPanel())throw Error('El perfil no pudo iniciar');
+      window.parent.postMessage({tipo:'delicias.lab.vista',rol:rol},location.origin);
+    }catch{
+      window.parent.postMessage({tipo:'delicias.lab.error'},location.origin);
+    }
+  });
+}
