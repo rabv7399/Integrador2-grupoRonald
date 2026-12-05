@@ -1,6 +1,6 @@
 'use strict';
 /* Consola técnica de Delicias Peruanas.
- * Exclusiva de ADMIN en la interfaz. Los permisos reales se verifican en Spring Security.
+ * Exclusiva de SOPORTE_TI en la interfaz. Los permisos reales se verifican en Spring Security.
  * Las solicitudes salen al MISMO servidor del restaurante; no se usan URL externas.
  * Los JWT se mantienen solo en la memoria de la sesión y nunca se imprimen.
  */
@@ -11,7 +11,7 @@
   ]);
   const historico=[];
   const el=id=>document.getElementById(id);
-  const esAdmin=()=>typeof rol!=='undefined'&&rol==='ADMIN'&&typeof token!=='undefined'&&Boolean(token);
+  const esAdmin=()=>typeof rol!=='undefined'&&rol==='SOPORTE_TI'&&typeof token!=='undefined'&&Boolean(token);
   const ocultarClave=key=>/passw(or)?d|contrasen|secret|token|authoriz|cookie|api.?key|firmaSolicitud|clave|hash|credential/i.test(key);
 
   function limpiarDatos(value, profundidad=0){
