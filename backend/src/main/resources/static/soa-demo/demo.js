@@ -80,6 +80,9 @@ const PERFILES = {
   ADMIN:{titulo:'Administrador',saludo:'Gestión de Delicias Peruanas',
     descripcion:'Administra las operaciones y la disponibilidad de platos.',
     permisos:'Puedes usar todos los módulos, configurar porciones, confirmar pedidos y gestionar reservas.'},
+  SOPORTE_TI:{titulo:'Soporte TI',saludo:'Centro de soporte técnico',
+    descripcion:'Controla la atención de incidentes, revisa la disponibilidad y valida la seguridad de los servicios.',
+    permisos:'Consulta la consola técnica y gestiona incidentes. No realiza cobros, modifica productos ni administra al personal.'},
   OPERADOR:{titulo:'Operador (compatibilidad)',saludo:'Gestión operativa',
     descripcion:'Accede a la operación del restaurante con el rol heredado.',
     permisos:'Puedes gestionar pedidos y reservas, consultar inventario y operar con los permisos heredados del sistema.'}
@@ -133,7 +136,7 @@ function iniciarPanel(){
     quick.append(card);
   });
   abrirModulo('inicio');
-  $('responseHeadline').textContent='Autenticación correcta · JWT verificado por Spring Security';
+  $('responseHeadline').textContent='Sesión iniciada correctamente.';
   $('responseBar').classList.remove('failure');
   history.replaceState(null,'',location.pathname+'#panel');
   consultarCatalogo();
@@ -141,7 +144,7 @@ function iniciarPanel(){
   if(['ADMIN','CAJA','SUPERVISOR'].includes(rol)) refrescarResumen();
   if(['ADMIN','CAJA','MOZO','SUPERVISOR','OPERADOR'].includes(rol)) cargarMesas();
   if(rol==='ADMIN') { cargarUsuarios(); cargarCategorias(); }
-  if(window.iniciarOperaciones)window.iniciarOperaciones();
+  if(rol!=='SOPORTE_TI' && window.iniciarOperaciones)window.iniciarOperaciones();
   return true;
 }
 function cerrarSesion(){
@@ -225,12 +228,29 @@ $('loginForm').addEventListener('submit',async event=>{
     });
     $('contrasena').value='';
     if(resultado.ok && typeof resultado.data.token==='string' && PERFILES[resultado.data.rol]){
+      // Para entrar al sistema interno no basta autenticar: el servidor valida
+      // el permiso de acceso. Un CLIENTE recibe HTTP 403 y permanece fuera.
+      const accesoInterno=location.pathname.startsWith('/operacion/');
+      if(accesoInterno){
+        const verificacion=await fetch('/api/panel-interno/acceso',{
+          method:'GET',headers:{Accept:'application/json',
+            Authorization:'Bearer '+resultado.data.token},cache:'no-store'
+        });
+        if(!verificacion.ok){
+          token='';rol='';correoSesion='';
+          $('loginMessage').textContent=verificacion.status===403
+            ?'Este espacio es exclusivo para el personal del restaurante. Para utilizar tu cuenta de cliente, ingresa al portal de clientes.'
+            :'No pudimos verificar el acceso al panel. Inténtalo nuevamente.';
+          $('loginMessage').classList.add('error');
+          return;
+        }
+      }
       token=resultado.data.token;
       rol=resultado.data.rol;
       correoSesion=resultado.data.correo;
       if(!iniciarPanel())throw new Error('Rol no autorizado para este panel');
       mostrar('POST /api/auth/login',{ok:true,status:resultado.status,data:{
-        mensaje:'Inicio de sesión correcto; el JWT se mantiene solo en memoria',rol,correo:correoSesion
+        mensaje:'Inicio de sesión correcto',rol,correo:correoSesion
       }});
     }else{
       token='';rol='';correoSesion='';
