@@ -11,6 +11,7 @@
 <script src="/soa-demo/operaciones-extra.js" defer></script>
 <script src="./operacion.js" defer></script>
 <script src="./diagnostico.js" defer></script>
+<script src="./seguridad-panel.js" defer></script>
 <script src="./incidentes-operacion.js" defer></script>
 </head>
 <body>
@@ -490,6 +491,51 @@
             <div><strong>Conexión actual</strong><p id="diagTransporte" aria-live="polite">Detectando transporte…</p></div>
             <button type="button" id="diagVolver" class="outline">Volver al resumen</button>
           </div>
+          <section class="seg-verificacion" aria-labelledby="segTitulo">
+  <div class="seg-encabezado"><div><span class="seg-eyebrow">CONTROL DE ACCESO · API REAL</span><h3 id="segTitulo">Verificación de seguridad por roles</h3>
+  <p>Comprueba el mismo recurso protegido con un administrador, sin autenticación y con un cliente. Cada resultado se obtiene del servidor; no se simulan estados.</p></div>
+  <span class="seg-recurso">GET /api/incidentes</span></div>
+  <div class="seg-tarjetas" aria-label="Resultados HTTP de control de acceso"><article class="seg-tarjeta" id="segPrueba200" data-resultado="pendiente">
+  <div class="seg-tarjeta-top"><span class="seg-codigo">200</span><span class="seg-esperado">Esperado</span></div>
+  <h4>Acceso autorizado</h4><p>ADMIN con JWT</p>
+  <strong id="segEstado200" class="seg-estado">Pendiente de ejecución</strong>
+  <div class="seg-metrica"><span>Tiempo de respuesta</span><b id="segTiempo200">—</b></div>
+  <p class="seg-detalle" id="segDetalle200">Sin solicitudes realizadas.</p><small id="segFecha200">Sin registro</small>
+</article>
+<article class="seg-tarjeta" id="segPrueba401" data-resultado="pendiente">
+  <div class="seg-tarjeta-top"><span class="seg-codigo">401</span><span class="seg-esperado">Esperado</span></div>
+  <h4>Sin autenticación</h4><p>Solicitud sin JWT</p>
+  <strong id="segEstado401" class="seg-estado">Pendiente de ejecución</strong>
+  <div class="seg-metrica"><span>Tiempo de respuesta</span><b id="segTiempo401">—</b></div>
+  <p class="seg-detalle" id="segDetalle401">Sin solicitudes realizadas.</p><small id="segFecha401">Sin registro</small>
+</article>
+<article class="seg-tarjeta" id="segPrueba403" data-resultado="pendiente">
+  <div class="seg-tarjeta-top"><span class="seg-codigo">403</span><span class="seg-esperado">Esperado</span></div>
+  <h4>Permiso insuficiente</h4><p>CLIENTE con JWT válido</p>
+  <strong id="segEstado403" class="seg-estado">Pendiente de ejecución</strong>
+  <div class="seg-metrica"><span>Tiempo de respuesta</span><b id="segTiempo403">—</b></div>
+  <p class="seg-detalle" id="segDetalle403">Sin solicitudes realizadas.</p><small id="segFecha403">Sin registro</small>
+</article></div>
+  <div class="seg-acciones">
+    <div class="seg-accion"><h4>1. Comprobar autenticación del servidor</h4>
+      <p>Realiza dos consultas GET reales al mismo recurso: con JWT de ADMIN y sin token.</p>
+      <button type="button" id="segProbarAdmin" class="primary">Verificar HTTP 200 y 401</button>
+    </div>
+    <div class="seg-accion"><h4>2. Comprobar permisos de CLIENTE</h4>
+      <p>Utiliza únicamente una cuenta de prueba autorizada. El acceso ADMIN no cambia; la clave no se guarda.</p>
+      <div class="seg-credenciales">
+        <label for="segCorreoCliente">Correo del CLIENTE de prueba<input type="email" id="segCorreoCliente" value="cliente@delicias.local" autocomplete="off" spellcheck="false"></label>
+        <label for="segClaveCliente">Contraseña del CLIENTE de prueba<input type="password" id="segClaveCliente" autocomplete="off"></label>
+      </div>
+      <button type="button" id="segProbarCliente" class="primary">Verificar HTTP 403</button>
+    </div>
+  </div>
+  <div class="seg-resultados" aria-live="polite">
+    <strong id="segResumen">Sin pruebas ejecutadas. Los resultados aparecerán al consultar el servidor.</strong>
+    <p id="segAviso" role="status">Las comprobaciones son de solo lectura y no modifican datos del restaurante.</p>
+    <button type="button" id="segCopiar" class="outline" disabled>Copiar resumen de la verificación</button>
+  </div>
+</section>
           <form id="diagForm" class="diag-controls">
             <label for="diagEndpoint">Recurso de la API (solo lectura)
               <select id="diagEndpoint">
