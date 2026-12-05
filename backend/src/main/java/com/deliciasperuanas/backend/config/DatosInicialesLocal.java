@@ -112,9 +112,9 @@ public class DatosInicialesLocal {
                 // por variable de entorno y sin modificar usuarios existentes.
                 if (!usuarios.existsByCorreo("soporte@delicias.local")
                         && claveTecnica != null && !claveTecnica.isBlank()) {
-                    if (claveTecnica.length() < 12) {
+                    if (claveTecnica.length() < 11) {
                         throw new IllegalStateException(
-                            "DELICIAS_TI_PASSWORD requiere al menos 12 caracteres");
+                            "DELICIAS_TI_PASSWORD requiere al menos 11 caracteres");
                     }
                     usuario(usuarios, encoder, "Soporte TI", "soporte@delicias.local",
                         "SOPORTE_TI", claveTecnica);
