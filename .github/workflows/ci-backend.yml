@@ -53,5 +53,16 @@ jobs:
           node --check src/main/resources/static/soa-demo/demo.js
           node --check src/main/resources/static/soa-demo/operaciones-extra.js
 
+      - name: Validar sintaxis PowerShell del laboratorio
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errores = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$env:GITHUB_WORKSPACE/tools/Iniciar_Laboratorio_TI.ps1", [ref]$tokens, [ref]$errores) | Out-Null
+          if ($errores.Count -gt 0) {
+            $errores | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+
       - name: Compilar y ejecutar pruebas Maven
         run: mvn -B -ntp clean verify
