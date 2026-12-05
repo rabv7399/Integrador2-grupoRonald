@@ -75,7 +75,7 @@ public class SecurityConfig {
                         )
 
                         // CSS y JavaScript compartidos con la operacion publica.
-                        .requestMatchers("/portal/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
+                        .requestMatchers("/portal/**", "/cliente/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
                         .permitAll()
 
                         // Acceso al panel interno: 401 sin sesión, 403 para CLIENTE.
