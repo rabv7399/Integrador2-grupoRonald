@@ -239,11 +239,24 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/configuracion/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/configuracion/**").hasRole("ADMIN")
 
+                        // Reclamos comerciales de CLIENTES: solo negocio, no mesa de ayuda.
+                        // El servicio vuelve a comprobar el rol guardado, para que el
+                        // soporte privilegiado del laboratorio NO vea reclamos comerciales.
+                        .requestMatchers(HttpMethod.POST, "/api/reclamos")
+                        .hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/reclamos/mios",
+                            "/api/reclamos/*/historial")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/reclamos", "/api/reclamos/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/reclamos/*")
+                        .hasAnyRole("ADMIN", "SUPERVISOR")
+
                         // Gestión de incidentes: acceso al propio registro y consulta restringida.
                         // El usuario autenticado consulta únicamente sus propias solicitudes.
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/mios",
                             "/api/incidentes/*/historial")
-                        .authenticated()
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "SOPORTE_TI")
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/responsables")
                         .hasRole("SOPORTE_TI")
                         .requestMatchers(HttpMethod.PATCH, "/api/incidentes/*")
@@ -252,7 +265,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/incidentes/**")
                         .hasRole("SOPORTE_TI")
                         .requestMatchers(HttpMethod.POST, "/api/incidentes/**")
-                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "CLIENTE", "SOPORTE_TI")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "SOPORTE_TI")
 
                         .anyRequest().authenticated()
                 )
