@@ -105,4 +105,26 @@
     }finally{boton.disabled=false;}
   });
   $('salir').addEventListener('click',cerrar);
+  // Mismo portal de Cliente, datos 100% de laboratorio, sin almacenar el JWT.
+  if(new URLSearchParams(location.search).get('laboratorio')==='1'
+      &&window.parent!==window){
+    window.addEventListener('message',async event=>{
+      if(event.source!==window.parent||event.origin!==location.origin
+          ||event.data?.tipo!=='delicias.lab.sesion'
+          ||event.data?.rol!=='CLIENTE')return;
+      const sesion=event.data;
+      try{
+        const estado=await fetch('/api/laboratorio/estado',{cache:'no-store'});
+        if(!estado.ok||!(await estado.json()).laboratorio)return;
+        const verificar=await fetch('/api/reservas/mesas',{
+          headers:{Authorization:'Bearer '+sesion.token},cache:'no-store'});
+        if(!verificar.ok)return;
+        token=sesion.token;correoSesion=sesion.correo;
+        $('loginArea').hidden=true;$('cuentaArea').hidden=false;
+        $('identidad').textContent='Cliente de prueba: '+correoSesion;
+        await cargarMesas();
+        window.parent.postMessage({tipo:'delicias.lab.vista',rol:'CLIENTE'},location.origin);
+      }catch{window.parent.postMessage({tipo:'delicias.lab.error'},location.origin);}
+    });
+  }
 })();
