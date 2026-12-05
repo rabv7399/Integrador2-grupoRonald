@@ -35,6 +35,11 @@ public class AuthService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
+        if ("soporte@delicias.local".equals(correo)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Este correo está reservado para la administración técnica");
+        }
+
         if (usuarioRepository.existsByCorreo(correo)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
