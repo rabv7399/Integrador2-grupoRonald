@@ -100,4 +100,26 @@ class TicketServiceTest {
   assertEquals(403,error.getStatusCode().value());
  }
 
+ @Test void bandejaTecnicaSoloMuestraIncidentesDelPersonal() {
+  Ticket cliente=new Ticket();cliente.setCodigo("INC-000001");
+  cliente.setUsuarioReporta("cliente@delicias.local");
+  cliente.setEstado(new EstadoTicket("Abierto"));
+  cliente.setPrioridad(new Prioridad("P3","Normal",240));
+  Ticket mozo=new Ticket();mozo.setCodigo("INC-000002");
+  mozo.setUsuarioReporta("mozo@delicias.local");
+  mozo.setEstado(new EstadoTicket("Abierto"));
+  mozo.setPrioridad(new Prioridad("P3","Normal",240));
+  Usuario uc=new Usuario();uc.setCorreo("cliente@delicias.local");
+  uc.setRol("CLIENTE");uc.setActivo(true);
+  Usuario um=new Usuario();um.setCorreo("mozo@delicias.local");
+  um.setRol("MOZO");um.setActivo(true);
+  when(tickets.findAllByOrderByFechaRegistroDesc())
+      .thenReturn(java.util.List.of(cliente,mozo));
+  when(usuarios.findByCorreo("cliente@delicias.local")).thenReturn(Optional.of(uc));
+  when(usuarios.findByCorreo("mozo@delicias.local")).thenReturn(Optional.of(um));
+  var bandeja=servicio.listar();
+  assertEquals(1,bandeja.size());
+  assertEquals("INC-000002",bandeja.get(0).codigo());
+ }
+
 }
