@@ -16,7 +16,7 @@ import java.math.BigDecimal;
  * No modifica productos, inventario, usuarios ni contraseñas ya existentes.
  */
 @Configuration
-@Profile("local")
+@Profile({"local", "laboratorio"})
 public class DatosInicialesLocal {
     private record Plato(String codigo, String nombre, String descripcion,
                          String categoria, String precio, int porciones) {}
@@ -51,14 +51,25 @@ public class DatosInicialesLocal {
             ProductoRepository productos, InventarioPlatoRepository inventarios,
             MesaRepository mesas, ConfiguracionLocalRepository locales,
             PasswordEncoder encoder, TransactionTemplate transaction,
+            org.springframework.core.env.Environment environment,
             @Value("${spring.datasource.url}") String databaseUrl,
             @Value("${DELICIAS_LOCAL_PASSWORD:}") String password,
             @Value("${DELICIAS_TI_PASSWORD:}") String claveTecnica) {
         return args -> {
-            if (!databaseUrl.equals("jdbc:mysql://127.0.0.1:3311/delicias_peruanas")
-                && !databaseUrl.equals("jdbc:mysql://localhost:3311/delicias_peruanas")) {
+            boolean lab=environment.acceptsProfiles(
+                org.springframework.core.env.Profiles.of("laboratorio"));
+            String urlPermitida=lab
+                ? "jdbc:mysql://127.0.0.1:3312/delicias_laboratorio"
+                : "jdbc:mysql://127.0.0.1:3311/delicias_peruanas";
+            if (!databaseUrl.equals(urlPermitida)
+                    && !( !lab && databaseUrl.equals(
+                        "jdbc:mysql://localhost:3311/delicias_peruanas"))) {
                 throw new IllegalStateException(
-                    "El perfil local solo puede cargar MySQL local en puerto 3311");
+                    "Base de datos inesperada para el perfil seleccionado");
+            }
+            if (lab && (claveTecnica == null || claveTecnica.length() < 11)) {
+                throw new IllegalStateException(
+                    "DELICIAS_TI_PASSWORD es obligatoria en el laboratorio (11 caracteres o mas)");
             }
             if (password.length() < 10) {
                 throw new IllegalStateException(
@@ -121,7 +132,9 @@ public class DatosInicialesLocal {
                 }
                 if (!locales.existsById(1L)) locales.save(new ConfiguracionLocal());
             });
-            System.out.println("Delicias Peruanas: datos iniciales locales verificados.");
+            System.out.println(lab
+                ? "Laboratorio TI: datos separados de prueba verificados."
+                : "Delicias Peruanas: datos iniciales locales verificados.");
         };
     }
 
