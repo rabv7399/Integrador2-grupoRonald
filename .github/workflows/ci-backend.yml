@@ -44,6 +44,7 @@ jobs:
         run: |
           node --check src/main/resources/static/portal/site.js
           node --check src/main/resources/static/cliente/cliente.js
+          node --check src/main/resources/static/laboratorio/laboratorio.js
           node --check src/main/resources/static/operacion/operacion.js
           node --check src/main/resources/static/operacion/diagnostico.js
           node --check src/main/resources/static/operacion/seguridad-panel.js
