@@ -404,7 +404,7 @@ public class PedidoService {
 
     private Usuario exigirMozo(String correo){
         Usuario usuario=buscarUsuario(correo);
-        if(!"MOZO".equals(usuario.getRol()))
+        if(!"MOZO".equals(usuario.getRol()) && !laboratorioAcceso.tieneAccesoTotal(usuario))
             throw error(HttpStatus.FORBIDDEN,"SOLO_MOZO",
                 "Solo el Mozo puede editar observaciones o anular un plato");
         return usuario;
