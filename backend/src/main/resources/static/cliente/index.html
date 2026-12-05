@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Área de clientes de Delicias Peruanas. Inicia sesión y solicita una reserva.">
+<title>Mi cuenta | Delicias Peruanas</title>
+<style>
+:root{--bg:#faf9f5;--green:#193f2d;--light:#eef5ef;--line:#dce6dc;--text:#25352c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,'Segoe UI',sans-serif}
+header{background:var(--green);color:#fff}nav{max-width:1050px;padding:19px 26px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font:700 21px Georgia,serif;letter-spacing:.02em}.nav-links{display:flex;flex-wrap:wrap;gap:16px}
+a{color:inherit}nav a{text-decoration:none;color:#e6f3e8}nav a:hover{text-decoration:underline}
+main{max-width:1000px;margin:35px auto 65px;padding:0 20px}.intro{margin-bottom:25px}.intro small{color:#36734b;text-transform:uppercase;font-weight:800;letter-spacing:.13em}
+h1{font:700 clamp(30px,5vw,43px)/1.18 Georgia,serif;color:var(--green);margin:10px 0}h2{font:700 26px Georgia,serif;color:var(--green);margin:0 0 12px}
+p{color:#53695b}.panels{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 10px 25px #14351d0b}
+.card h3{margin:0 0 9px;color:var(--green)}.stack{display:grid;gap:14px}.stack label{display:grid;gap:6px;font-weight:650}
+input,select{width:100%;padding:12px 13px;font:inherit;border:1px solid #b9cdbf;border-radius:9px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:3px solid #b5dec4;outline-offset:1px}
+button,.action-link{font:700 14px system-ui;display:inline-block;border:0;background:var(--green);color:white;padding:12px 18px;border-radius:9px;cursor:pointer;text-decoration:none;text-align:center}
+button:hover,.action-link:hover{background:#2d6444}button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:var(--light);color:#1a4a2c}.secondary:hover{background:#dfece1}
+.note{background:#eef4ee;border-radius:10px;padding:14px;margin-top:14px;color:#2f583c}
+.feedback{margin:14px 0 0;min-height:24px;font-weight:600}.feedback.error{color:#a3362f}.feedback.ok{color:#146538}
+.actions{display:flex;flex-wrap:wrap;gap:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+[hidden]{display:none!important}footer{padding:24px 18px;text-align:center;color:#748375;font-size:12px}
+@media(max-width:700px){.panels{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.card{padding:19px}}
+</style>
+<script src="./cliente.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Navegación principal"><span class="brand">DP · Delicias Peruanas</span>
+<div class="nav-links"><a href="/portal/index.html">Nuestra carta</a><a href="/ayuda/index.html">Centro de ayuda</a><a href="/operacion/index.html">Acceso del personal</a></div>
+</nav></header>
+<main>
+<div class="intro"><small>Atención a clientes</small><h1>Mi cuenta</h1><p>Consulta la carta y envía tu solicitud de reserva. Nuestro equipo confirmará la disponibilidad.</p></div>
+<section id="loginArea" class="panels" aria-labelledby="loginTitulo">
+<div class="card">
+<h2 id="loginTitulo">Iniciar sesión</h2>
+<form id="loginCliente" class="stack">
+<label for="correo">Correo electrónico<input type="email" id="correo" required autocomplete="username" placeholder="tu@correo.com"></label>
+<label for="clave">Contraseña<input type="password" id="clave" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+<button type="submit" id="botonLogin">Ingresar a mi cuenta</button>
+</form><p id="loginMensaje" class="feedback" role="status" aria-live="polite">Ingresa tus datos para continuar.</p>
+<p>¿Aún no tienes cuenta? <a href="/portal/index.html#registro">Regístrate aquí</a>.</p>
+</div>
+<div class="card"><h2>Bienvenido</h2><p>En Delicias Peruanas puedes explorar los platos disponibles, solicitar una reserva y contactar al equipo de atención.</p>
+<div class="actions"><a class="action-link secondary" href="/portal/index.html#carta">Ver la carta</a><a class="action-link secondary" href="/ayuda/index.html">Solicitar ayuda</a></div>
+<div class="note">Las funciones de caja, cocina, inventario y administración son exclusivas del personal.</div>
+</div></section>
+<section id="cuentaArea" class="panels" hidden aria-label="Servicios de mi cuenta">
+<div class="card">
+<h2>Solicitud de reserva</h2><p>Elige el día, horario y una mesa registrada. Tu solicitud quedará pendiente de confirmación.</p>
+<form id="reservaForm" class="stack">
+<div class="form-grid">
+<label for="fecha">Fecha<input id="fecha" type="date" required></label>
+<label for="personas">Personas<input id="personas" type="number" min="1" max="12" required value="2"></label>
+<label for="inicio">Hora de inicio<input id="inicio" type="time" required value="19:00"></label>
+<label for="fin">Hora de término<input id="fin" type="time" required value="20:00"></label>
+</div>
+<label for="mesa">Mesa<select id="mesa" required><option value="">Consultando mesas…</option></select></label>
+<button type="submit" id="botonReserva">Solicitar reserva</button>
+</form><p class="feedback" id="reservaMensaje" role="status" aria-live="polite"></p>
+</div>
+<div class="card"><h2>Tu espacio</h2><p id="identidad">Sesión iniciada.</p><p>Las reservas se registran como <strong>pendientes</strong> hasta que el restaurante las confirme.</p>
+<div class="actions"><a class="action-link secondary" href="/portal/index.html#carta">Consultar la carta</a><a class="action-link secondary" href="/ayuda/index.html">Centro de ayuda</a></div>
+<p><button class="secondary" type="button" id="salir">Cerrar sesión</button></p>
+</div></section>
+</main><footer>Delicias Peruanas · Atención a clientes</footer>
+</body></html>
