@@ -78,6 +78,20 @@ public class SecurityConfig {
                         .requestMatchers("/portal/**", "/cliente/**", "/soa-demo/**", "/operacion/**", "/ayuda/**")
                         .permitAll()
 
+                        // Entorno aislado: la consola visual no existe en produccion.
+                        .requestMatchers("/laboratorio/**")
+                        .access((authentication,context) ->
+                            new org.springframework.security.authorization.AuthorizationDecision(
+                                environment.acceptsProfiles(org.springframework.core.env.Profiles.of("laboratorio"))
+                            ))
+                        .requestMatchers(HttpMethod.GET, "/api/laboratorio/estado")
+                        .access((authentication,context) ->
+                            new org.springframework.security.authorization.AuthorizationDecision(
+                                environment.acceptsProfiles(org.springframework.core.env.Profiles.of("laboratorio"))
+                            ))
+                        .requestMatchers(HttpMethod.POST, "/api/laboratorio/perfil")
+                        .hasRole("SOPORTE_TI")
+
                         // Acceso al panel interno: 401 sin sesión, 403 para CLIENTE.
                         .requestMatchers(HttpMethod.GET, "/api/panel-interno/acceso")
                         .hasAnyRole("ADMIN", "MOZO", "COCINERO", "CAJA", "SUPERVISOR", "OPERADOR", "SOPORTE_TI")
