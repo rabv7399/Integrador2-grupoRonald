@@ -57,3 +57,43 @@
 .inc-historial li{padding:5px 0}
 #incMensaje{min-height:20px}
 @media(max-width:770px){.inc-form{grid-template-columns:1fr}.inc-comentario,.inc-acciones{grid-column:auto}}
+
+
+/* Evidencia de seguridad: datos reales del backend, estados pendientes por defecto. */
+.seg-verificacion{display:grid;gap:20px;padding:23px;border:1px solid #d3e5d8;border-radius:18px;background:linear-gradient(155deg,#f9fcf9,#edf6ef)}
+.seg-encabezado{display:flex;justify-content:space-between;align-items:start;gap:18px;flex-wrap:wrap}
+.seg-encabezado h3{font-size:22px;margin:5px 0 8px;color:#173f2a}
+.seg-encabezado p{margin:0;line-height:1.5;max-width:670px;color:#456151;font-size:14px}
+.seg-eyebrow{color:#217549;font-size:11px;font-weight:800;letter-spacing:.10em}
+.seg-recurso{font:12px/1.5 ui-monospace,Consolas,monospace;padding:9px 12px;border-radius:9px;background:#e4f1e7;color:#17472b;overflow-wrap:anywhere}
+.seg-tarjetas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seg-tarjeta{background:#fff;border:1px solid #d8e5db;border-top:4px solid #9baea0;border-radius:13px;padding:18px;display:grid;gap:9px;min-width:0;box-shadow:0 5px 14px rgba(21,61,37,.05)}
+.seg-tarjeta[data-resultado="correcto"]{border-top-color:#16814b;background:#f7fff9}
+.seg-tarjeta[data-resultado="fallido"]{border-top-color:#b4453b;background:#fff9f7}
+.seg-tarjeta-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seg-codigo{font-size:34px;line-height:1;font-weight:800;color:#17482e;letter-spacing:-.03em}
+.seg-esperado{padding:4px 8px;background:#ecf1ed;border-radius:99px;color:#506657;font-size:11px;font-weight:700}
+.seg-tarjeta h4{margin:4px 0 0;font-size:16px;color:#234433}
+.seg-tarjeta>p{margin:0;font-size:13px;color:#53685b}
+.seg-estado{display:block;font-size:13px;color:#5d6c61;overflow-wrap:anywhere}
+.seg-tarjeta[data-resultado="correcto"] .seg-estado{color:#147244}
+.seg-tarjeta[data-resultado="fallido"] .seg-estado{color:#b4453b}
+.seg-metrica{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid #e5ede7;font-size:11px;color:#557060}
+.seg-metrica b{font:700 13px ui-monospace,Consolas,monospace;color:#20422d}
+.seg-tarjeta .seg-detalle{font-size:12px;line-height:1.5;min-height:36px}
+.seg-tarjeta small{font-size:11px;color:#688071}
+.seg-acciones{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.seg-accion{background:#fff;border:1px solid #dae7dd;border-radius:12px;padding:19px;display:grid;align-content:start;gap:10px}
+.seg-accion h4{color:#244936;font-size:15px;margin:0}
+.seg-accion p{margin:0;line-height:1.5;color:#52695c;font-size:13px}
+.seg-accion button{justify-self:start;max-width:100%}
+.seg-credenciales{display:grid;gap:9px}
+.seg-credenciales label{display:grid;gap:5px;font-size:12px;font-weight:650;color:#294b36}
+.seg-credenciales input{width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid #b7ccbd;background:#fff}
+.seg-resultados{padding:16px;background:#e6f2e9;border-radius:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg-resultados strong{color:#214f34;font-size:14px;flex:1 1 280px}
+.seg-resultados p{margin:0;color:#476253;font-size:12px;flex:1 1 270px}
+.seg-resultados button{white-space:normal}
+.seg-accion button:disabled,.seg-resultados button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:950px){.seg-tarjetas{grid-template-columns:1fr}.seg-acciones{grid-template-columns:1fr}}
+@media(max-width:600px){.seg-verificacion{padding:13px}.seg-codigo{font-size:28px}.seg-accion{padding:14px}}
