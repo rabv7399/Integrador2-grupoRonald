@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop, apf3-ci, feature/integracion-frontend-soa-integrador2]
   pull_request:
-    branches: [main, develop, feature/integracion-frontend-soa-integrador2]
+    branches: [main, develop, feature/integracion-frontend-soa-integrador2, fix/laboratorio-ti-acceso-total]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +49,7 @@ jobs:
           node --check src/main/resources/static/operacion/diagnostico.js
           node --check src/main/resources/static/operacion/seguridad-panel.js
           node --check src/main/resources/static/operacion/incidentes-operacion.js
+          node --check src/main/resources/static/operacion/reclamos-operacion.js
           node --check src/main/resources/static/ayuda/ayuda.js
           node --check src/main/resources/static/soa-demo/demo.js
           node --check src/main/resources/static/soa-demo/operaciones-extra.js
