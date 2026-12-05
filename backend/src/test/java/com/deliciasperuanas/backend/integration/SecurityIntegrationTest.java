@@ -299,25 +299,84 @@ class SecurityIntegrationTest {
                 .andExpect(jsonPath("$.url").value("/v3/api-docs"));
     }
 
+    private String tokenParaRol(String rol, String correo) {
+        Usuario u = new Usuario();
+        u.setNombre(rol);
+        u.setCorreo(correo);
+        u.setPassword(passwordEncoder.encode("ClaveDePruebaSegura123!"));
+        u.setRol(rol);
+        u.setActivo(true);
+        return jwtService.generarToken(usuarioRepository.save(u));
+    }
+
     @Test
-    void herramientasTecnicasRequierenAdministrador() throws Exception {
+    void soloSoporteTiPuedeUsarHerramientasTecnicas() throws Exception {
+        String admin = tokenParaRol("ADMIN", "admin.seguridad@delicias.local");
+        String soporte = tokenParaRol("SOPORTE_TI", "ti.seguridad@delicias.local");
+
         mockMvc.perform(get("/tecnico/index.html"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/tecnico/index.html")
                 .header("Authorization", "Bearer " + tokenCliente))
                 .andExpect(status().isForbidden());
-
-        Usuario admin = new Usuario();
-        admin.setNombre("Administrador");
-        admin.setCorreo("admin.seguridad@delicias.local");
-        admin.setPassword(passwordEncoder.encode("ClaveDePruebaSegura123!"));
-        admin.setRol("ADMIN");
-        admin.setActivo(true);
-        admin = usuarioRepository.save(admin);
-        String tokenAdmin = jwtService.generarToken(admin);
         mockMvc.perform(get("/tecnico/index.html")
-                .header("Authorization", "Bearer " + tokenAdmin))
+                .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/tecnico/index.html")
+                .header("Authorization", "Bearer " + soporte))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void clienteNoPuedeEntrarPanelOperativoAunqueEsteAutenticado() throws Exception {
+        String admin = tokenParaRol("ADMIN", "admin.panel@delicias.local");
+        String soporte = tokenParaRol("SOPORTE_TI", "ti.panel@delicias.local");
+        mockMvc.perform(get("/api/panel-interno/acceso"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/panel-interno/acceso")
+                .header("Authorization", "Bearer " + tokenCliente))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/panel-interno/acceso")
+                .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/panel-interno/acceso")
+                .header("Authorization", "Bearer " + soporte))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/cliente/index.html"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void soloSoporteTiGestionaIncidentesYAdminDelRestauranteNo() throws Exception {
+        String admin = tokenParaRol("ADMIN", "admin.incidentes@delicias.local");
+        String soporte = tokenParaRol("SOPORTE_TI", "ti.incidentes@delicias.local");
+        mockMvc.perform(get("/api/incidentes")
+                .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/incidentes/responsables")
+                .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(patch("/api/incidentes/1")
+                .header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"Resuelto\",\"comentario\":\"No autorizado\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/incidentes")
+                .header("Authorization", "Bearer " + soporte))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/incidentes/responsables")
+                .header("Authorization", "Bearer " + soporte))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void clienteConsultaMesasParaReservarSinAccederAGestionInterna() throws Exception {
+        mockMvc.perform(get("/api/reservas/mesas")
+                .header("Authorization", "Bearer " + tokenCliente))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/mesas")
+                .header("Authorization", "Bearer " + tokenCliente))
+                .andExpect(status().isForbidden());
     }
 
     @Test
