@@ -39,7 +39,7 @@ public class TicketController {
     @GetMapping("/{id}/historial")
     public List<HistorialTicketResponse> historial(@PathVariable Long id,Authentication usuario){
         boolean gestor=usuario.getAuthorities().stream().anyMatch(a->
-            "ROLE_ADMIN".equals(a.getAuthority())||"ROLE_OPERADOR".equals(a.getAuthority()));
+            "ROLE_SOPORTE_TI".equals(a.getAuthority()));
         return servicio.historial(id,usuario.getName(),gestor);
     }
 
