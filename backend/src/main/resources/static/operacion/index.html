@@ -24,11 +24,10 @@
   </header>
   <main class="access-layout shell">
     <div class="access-message">
-      <span class="eyebrow">UN SISTEMA · SEIS PERFILES DE ACCESO</span>
+      <span class="eyebrow">ACCESO INTERNO · PERSONAL DEL RESTAURANTE</span>
       <h1>Bienvenido a<br><em>Delicias Peruanas.</em></h1>
-      <p>El trabajo del restaurante, organizado en un solo lugar. Inicia sesión para entrar al panel que corresponde a tus permisos.</p>
+      <p>El trabajo del restaurante, organizado en un solo lugar. Solo el personal autorizado puede ingresar a este panel. Los clientes utilizan el portal del restaurante.</p>
       <div class="access-roles" aria-label="Perfiles del sistema">
-        <div><span>01</span><strong>Cliente</strong><small>Mi carta, mis pedidos y reservas</small></div>
         <div><span>02</span><strong>Mozo</strong><small>Atención y confirmación de pedidos</small></div>
         <div><span>03</span><strong>Supervisor</strong><small>Seguimiento operativo e inventario</small></div>
         <div><span>04</span><strong>Administrador</strong><small>Configuración y control de porciones</small></div>
@@ -62,10 +61,10 @@
     <div class="side-brand"><span class="mark">DP</span><span><strong>DELICIAS PERUANAS</strong><small>PANEL DE GESTIÓN</small></span></div>
     <p class="side-heading">ESPACIO DE TRABAJO</p>
     <nav id="sideNav" class="side-menu">
-      <button type="button" data-module="inicio" data-roles="CLIENTE,MOZO,CAJA,COCINERO,SUPERVISOR,ADMIN,OPERADOR"><span>▦</span> Resumen</button>
+      <button type="button" data-module="inicio" data-roles="MOZO,CAJA,COCINERO,SUPERVISOR,ADMIN,OPERADOR,SOPORTE_TI"><span>▦</span> Resumen</button>
       <button type="button" data-module="menu" data-roles="ADMIN"><span>▤</span> Carta y productos</button>
       <button type="button" data-module="orders" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR"><span>▣</span> Pedidos</button>
-      <button type="button" data-module="reservations" data-roles="CLIENTE,MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR"><span>▦</span> Reservas de mesas</button>
+      <button type="button" data-module="reservations" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR"><span>▦</span> Reservas de mesas</button>
       <button type="button" data-module="stock" data-roles="MOZO,CAJA,SUPERVISOR,ADMIN,OPERADOR"><span>◈</span> Inventario</button>
       
       <button type="button" data-module="kitchen" data-roles="COCINERO,SUPERVISOR,ADMIN"><span>♨</span> Cocina · preparación</button>
@@ -75,7 +74,7 @@
       <button type="button" data-module="categoriesAdmin" data-roles="ADMIN"><span>▧</span> Categorías · CRUD</button>
       <button type="button" data-module="usersAdmin" data-roles="ADMIN"><span>♙</span> Usuarios · CRUD</button>
       <button type="button" data-module="settings" data-roles="ADMIN"><span>⚙</span> Configuración</button>
-      <button type="button" data-module="incidentes" data-roles="ADMIN,OPERADOR"><span>☷</span> Gestión de incidentes</button>
+      <button type="button" data-module="incidentes" data-roles="SOPORTE_TI"><span>☷</span> Gestión de incidentes</button>
       <button type="button" data-module="api" data-roles="SUPERVISOR,ADMIN"><span>{ }</span> Laboratorio REST</button>
     <a class="operacion-ayuda-link" href="/ayuda/index.html">¿Necesitas ayuda?</a>
       <button id="abrirHerramientasTecnicas" type="button" class="operacion-ayuda-link" hidden aria-label="Abrir herramientas de diagnóstico">Herramientas técnicas</button>
@@ -484,7 +483,7 @@
       <section id="module-diagnostico" class="view-module diagnostico-consola" hidden aria-labelledby="diagTitulo">
         <div class="module-heading">
           <div><span class="eyebrow">ADMINISTRACIÓN · DIAGNÓSTICO</span><h2 id="diagTitulo">Consola técnica</h2>
-          <p>Inspección de servicios REST, respuestas HTTP y tiempos medidos. Exclusivo para administradores.</p></div>
+          <p>Inspección de servicios REST, respuestas HTTP y tiempos medidos. Exclusivo para el equipo de soporte técnico.</p></div>
         </div>
         <div class="panel diag-panel">
           <div class="diag-header">
@@ -497,7 +496,7 @@
   <span class="seg-recurso">GET /api/incidentes</span></div>
   <div class="seg-tarjetas" aria-label="Resultados HTTP de control de acceso"><article class="seg-tarjeta" id="segPrueba200" data-resultado="pendiente">
   <div class="seg-tarjeta-top"><span class="seg-codigo">200</span><span class="seg-esperado">Esperado</span></div>
-  <h4>Acceso autorizado</h4><p>ADMIN con JWT</p>
+  <h4>Acceso autorizado</h4><p>SOPORTE TI con JWT</p>
   <strong id="segEstado200" class="seg-estado">Pendiente de ejecución</strong>
   <div class="seg-metrica"><span>Tiempo de respuesta</span><b id="segTiempo200">—</b></div>
   <p class="seg-detalle" id="segDetalle200">Sin solicitudes realizadas.</p><small id="segFecha200">Sin registro</small>
@@ -518,11 +517,11 @@
 </article></div>
   <div class="seg-acciones">
     <div class="seg-accion"><h4>1. Comprobar autenticación del servidor</h4>
-      <p>Realiza dos consultas GET reales al mismo recurso: con JWT de ADMIN y sin token.</p>
+      <p>Realiza dos consultas GET reales al mismo recurso: con JWT de soporte TI y sin token.</p>
       <button type="button" id="segProbarAdmin" class="primary">Verificar HTTP 200 y 401</button>
     </div>
     <div class="seg-accion"><h4>2. Comprobar permisos de CLIENTE</h4>
-      <p>Utiliza únicamente una cuenta de prueba autorizada. El acceso ADMIN no cambia; la clave no se guarda.</p>
+      <p>Utiliza únicamente una cuenta de prueba autorizada. La sesión de soporte TI no cambia; la clave no se guarda.</p>
       <div class="seg-credenciales">
         <label for="segCorreoCliente">Correo del CLIENTE de prueba<input type="email" id="segCorreoCliente" value="cliente@delicias.local" autocomplete="off" spellcheck="false"></label>
         <label for="segClaveCliente">Contraseña del CLIENTE de prueba<input type="password" id="segClaveCliente" autocomplete="off"></label>
