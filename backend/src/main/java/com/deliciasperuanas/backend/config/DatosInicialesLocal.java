@@ -52,7 +52,8 @@ public class DatosInicialesLocal {
             MesaRepository mesas, ConfiguracionLocalRepository locales,
             PasswordEncoder encoder, TransactionTemplate transaction,
             @Value("${spring.datasource.url}") String databaseUrl,
-            @Value("${DELICIAS_LOCAL_PASSWORD:}") String password) {
+            @Value("${DELICIAS_LOCAL_PASSWORD:}") String password,
+            @Value("${DELICIAS_TI_PASSWORD:}") String claveTecnica) {
         return args -> {
             if (!databaseUrl.equals("jdbc:mysql://127.0.0.1:3311/delicias_peruanas")
                 && !databaseUrl.equals("jdbc:mysql://localhost:3311/delicias_peruanas")) {
@@ -106,6 +107,18 @@ public class DatosInicialesLocal {
                 usuario(usuarios, encoder, "Cocinero", "cocinero@delicias.local", "COCINERO", password);
                 usuario(usuarios, encoder, "Caja", "caja@delicias.local", "CAJA", password);
                 usuario(usuarios, encoder, "Supervisor", "supervisor@delicias.local", "SUPERVISOR", password);
+                // Una cuenta técnica independiente del administrador del restaurante.
+                // Solo se crea bajo perfil local, con una contraseña exclusiva suministrada
+                // por variable de entorno y sin modificar usuarios existentes.
+                if (!usuarios.existsByCorreo("soporte@delicias.local")
+                        && claveTecnica != null && !claveTecnica.isBlank()) {
+                    if (claveTecnica.length() < 12) {
+                        throw new IllegalStateException(
+                            "DELICIAS_TI_PASSWORD requiere al menos 12 caracteres");
+                    }
+                    usuario(usuarios, encoder, "Soporte TI", "soporte@delicias.local",
+                        "SOPORTE_TI", claveTecnica);
+                }
                 if (!locales.existsById(1L)) locales.save(new ConfiguracionLocal());
             });
             System.out.println("Delicias Peruanas: datos iniciales locales verificados.");
