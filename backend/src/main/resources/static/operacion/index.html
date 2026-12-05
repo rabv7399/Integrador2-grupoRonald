@@ -13,6 +13,7 @@
 <script src="./diagnostico.js" defer></script>
 <script src="./seguridad-panel.js" defer></script>
 <script src="./incidentes-operacion.js" defer></script>
+<script src="./reclamos-operacion.js" defer></script>
 </head>
 <body>
 <div id="labBanner" class="lab-env-banner" role="status" hidden>
@@ -77,7 +78,8 @@
       <button type="button" data-module="categoriesAdmin" data-roles="ADMIN"><span>▧</span> Administrar categorías</button>
       <button type="button" data-module="usersAdmin" data-roles="ADMIN"><span>♙</span> Administrar usuarios</button>
       <button type="button" data-module="settings" data-roles="ADMIN"><span>⚙</span> Configuración</button>
-      <button type="button" data-module="incidentes" data-roles="SOPORTE_TI"><span>☷</span> Gestión de incidentes</button>
+      <button type="button" data-module="incidentes" data-roles="SOPORTE_TI"><span>☷</span> Incidentes técnicos</button>
+      <button type="button" data-module="reclamos" data-roles="ADMIN,SUPERVISOR"><span>◈</span> Reclamos de clientes</button>
       <button type="button" data-module="api" data-roles="SUPERVISOR,ADMIN"><span>{ }</span> Laboratorio REST</button>
     <a class="operacion-ayuda-link" href="/ayuda/index.html">¿Necesitas ayuda?</a>
       <button id="abrirHerramientasTecnicas" type="button" class="operacion-ayuda-link" hidden aria-label="Abrir herramientas de diagnóstico">Herramientas técnicas</button>
@@ -416,8 +418,10 @@
       <section id="module-incidentes" class="view-module" hidden aria-labelledby="incidentesTitulo">
         <div class="module-heading"><div>
           <span class="eyebrow">SOPORTE · SEGUIMIENTO</span>
-          <h2 id="incidentesTitulo">Gestión de incidentes</h2>
-          <p>Consulta las solicitudes recibidas, asigna responsables y registra cada avance hasta el cierre.</p>
+          <h2 id="incidentesTitulo">Incidentes técnicos del personal</h2>
+          <p>Solicitudes de trabajadores por fallas del software. Los reclamos de clientes los atiende el restaurante.</p>
+          <p id="incSoloPruebas" hidden>Estás viendo incidentes ficticios de la base del laboratorio.</p>
+          <a id="enlaceIncidentesReales" href="http://127.0.0.1:8080/operacion/index.html" target="_blank" rel="noopener noreferrer" hidden>Atender incidentes reales del restaurante (requiere autenticación independiente)</a>
         </div></div>
         <div class="panel incidentes-panel">
           <div class="incidentes-filtros">
@@ -481,6 +485,44 @@
           <div class="inc-historial"><h3>Historial de atención</h3>
             <ol id="incPasos"><li>Selecciona un ticket para ver el historial.</li></ol>
           </div>
+        </div>
+      </section>
+
+      <section id="module-reclamos" class="view-module" hidden aria-labelledby="reclamosTitulo">
+        <div class="module-heading"><div>
+          <span class="eyebrow">ATENCIÓN DEL RESTAURANTE · USUARIOS CLIENTE</span>
+          <h2 id="reclamosTitulo">Reclamos de clientes</h2>
+          <p>Solo administración y supervisión pueden responder reclamos comerciales. No se envían al equipo de Soporte TI.</p>
+        </div></div>
+        <div class="panel incidentes-panel">
+          <div class="incidentes-filtros">
+            <label>Estado
+              <select id="recFiltroEstado"><option value="">Todos</option>
+              <option>Pendiente</option><option>En atención</option><option>Resuelto</option><option>Cerrado</option></select>
+            </label>
+            <button id="recActualizar" type="button" class="outline">Actualizar reclamos</button>
+          </div>
+          <p id="recResumen" class="hint" aria-live="polite">Selecciona el módulo para consultar los reclamos.</p>
+          <div class="incidentes-tabla"><table><thead><tr>
+            <th>Código</th><th>Fecha</th><th>Motivo</th><th>Asunto</th><th>Cliente</th><th>Estado</th><th>Acción</th>
+          </tr></thead><tbody id="recFilas"><tr><td colspan="7">Sin consultar.</td></tr></tbody></table></div>
+        </div>
+        <div class="panel incidentes-panel" id="recEditor" hidden>
+          <h3 id="recEditorTitulo">Atender reclamo</h3><p id="recDetalle" class="inc-detalle"></p>
+          <form id="recFormulario" class="inc-form">
+            <label>Estado de atención<select id="recEstado" required>
+              <option>Pendiente</option><option>En atención</option>
+              <option>Resuelto</option><option>Cerrado</option></select></label>
+            <label>Respuesta del restaurante
+              <textarea id="recComentario" required minlength="5" maxlength="1500" rows="3"
+                placeholder="Detalla cómo se atendió el reclamo."></textarea></label>
+            <div class="inc-acciones">
+              <button id="recGuardar" class="primary" type="submit">Guardar respuesta</button>
+              <button id="recCancelar" class="outline" type="button">Cerrar detalle</button>
+            </div>
+          </form>
+          <p id="recMensaje" role="status" aria-live="polite"></p>
+          <div class="inc-historial"><h3>Historial del reclamo</h3><ol id="recPasos"></ol></div>
         </div>
       </section>
       <section id="module-diagnostico" class="view-module diagnostico-consola" hidden aria-labelledby="diagTitulo">
@@ -548,6 +590,7 @@
                 <option value="/api/v1/inventario">GET /api/v1/inventario</option>
                 <option value="/api/v1/ventas/resumen">GET /api/v1/ventas/resumen</option>
                 <option value="/api/incidentes">GET /api/incidentes</option>
+                <option value="/api/reclamos">GET /api/reclamos · prueba de restricción comercial (HTTP 403)</option>
               </select>
             </label>
             <label class="diag-check"><input type="checkbox" id="diagSinToken"> Realizar consulta sin JWT (comprobar HTTP 401 cuando el recurso lo requiera)</label>

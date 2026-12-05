@@ -1,101 +1,132 @@
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id);
-  let token='';
-  const etiquetas={'Abierto':'Pendiente','En Diagnóstico':'En atención','Resuelto':'Resuelto','Cerrado':'Cerrado'};
-  const estado=v=>etiquetas[v]||v||'Pendiente';
-  const status=(text,error=false)=>{const el=$('mensaje');el.textContent=text;el.className=error?'error':'ok';};
-  const request=async(url,opts={})=>{
-    const response=await fetch(url,{...opts,headers:{Accept:'application/json',...(opts.headers||{})},cache:'no-store'});
-    let data={};try{data=await response.json()}catch{}
-    return {response,data};
+  let token='',rol='',tipoSolicitud='';
+  const estados={'Abierto':'Pendiente','En Diagnóstico':'En atención','Pendiente':'Pendiente','En atención':'En atención','Resuelto':'Resuelto','Cerrado':'Cerrado'};
+  const estado=v=>estados[v]||v||'Pendiente';
+  const empleados=new Set(['ADMIN','OPERADOR','MOZO','COCINERO','CAJA','SUPERVISOR','SOPORTE_TI']);
+  const status=(mensaje,error=false)=>{const p=$('mensaje');p.textContent=mensaje;p.className=error?'error':'ok'};
+  const request=async(url,opciones={})=>{
+    const respuesta=await fetch(url,{...opciones,cache:'no-store',
+      headers:{Accept:'application/json',...(opciones.headers||{})}});
+    let datos={};try{datos=await respuesta.json()}catch{}
+    return {respuesta,datos};
   };
   const headers=()=>({Authorization:'Bearer '+token});
-  function celda(texto){
-    const td=document.createElement('td');td.textContent=String(texto??'—');return td;
-  }
-  function fecha(v){
-    if(!v)return '—';
-    const d=new Date(v);
-    return Number.isNaN(d.getTime())?v:d.toLocaleString('es-PE');
+  const ruta=()=>tipoSolicitud==='RECLAMO'?'/api/reclamos':'/api/incidentes';
+  const crearCelda=(valor)=>{const el=document.createElement('td');el.textContent=String(valor??'—');return el};
+  const fecha=v=>{if(!v)return '—';let d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('es-PE');};
+  function configurarFormulario(){
+    const cliente=tipoSolicitud==='RECLAMO';
+    $('cabeceraAyuda').textContent=cliente?'Atención al cliente':'Soporte del sistema';
+    $('tipoAyuda').textContent=cliente?'RECLAMOS Y ATENCIÓN AL CLIENTE':'INCIDENTES TÉCNICOS DEL PERSONAL';
+    $('tituloAyuda').textContent=cliente?'Tu opinión es importante.':'Reporta un problema del sistema.';
+    $('descripcionAyuda').textContent=cliente
+      ?'Tu reclamo será atendido exclusivamente por el administrador o supervisor del restaurante.'
+      :'Si un módulo del sistema presenta un error durante tu trabajo, nuestro equipo de Soporte TI hará seguimiento.';
+    $('notaAyuda').textContent=cliente
+      ?'Este canal no es para fallos técnicos del software. No compartas información bancaria.'
+      :'Este canal atiende fallos del software. Para reclamos de clientes se utiliza la atención del restaurante.';
+    $('reportTitle').textContent=cliente?'Presentar un reclamo':'Informar una falla técnica';
+    $('reportHint').textContent=cliente
+      ?'Se enviará al restaurante, no al desarrollador del software.'
+      :'Se enviará a Soporte TI. Describe qué falló y en qué operación.';
+    $('misSolicitudesTitulo').textContent=cliente?'Mis reclamos':'Mis incidentes técnicos';
+    $('notaSeguimiento').textContent=cliente
+      ?'El restaurante responderá y actualizará el estado de tu reclamo.'
+      :'Revisa el diagnóstico y seguimiento que registre Soporte TI.';
+    $('etiquetaModulo').textContent=cliente?'Motivo del reclamo':'Módulo afectado';
+    const opciones=cliente
+      ?[['ATENCION','Atención en el restaurante'],['PEDIDO','Pedido'],['ENTREGA','Entrega'],['RESERVA','Reserva'],['COBRO','Cobro'],['OTRO','Otro reclamo']]
+      :[['Pedidos','Pedidos'],['Reservas','Reservas'],['Inventario','Inventario'],['Caja','Caja'],['Acceso','Ingreso al sistema'],['Otro','Otro módulo']];
+    const selector=$('modulo');selector.replaceChildren();selector.add(new Option('Selecciona una opción',''));
+    for(const [value,label] of opciones)selector.add(new Option(label,value));
+    $('detalleSeguimiento').hidden=true;
+    $('ticketForm').reset();
   }
   async function cargarMisTickets(){
-    if(!token)return;
-    const tbody=$('misTickets');
-    tbody.replaceChildren();
-    const pendiente=document.createElement('tr'),td=celda('Consultando solicitudes…');
-    td.colSpan=5;pendiente.appendChild(td);tbody.appendChild(pendiente);
+    if(!token||!tipoSolicitud)return;
+    const body=$('misTickets');body.replaceChildren();
+    const espera=document.createElement('tr'),td=crearCelda('Consultando solicitudes…');td.colSpan=5;espera.append(td);body.append(espera);
     try{
-      const {response,data}=await request('/api/incidentes/mios',{headers:headers()});
-      if(!response.ok)throw Error('No fue posible consultar tus solicitudes.');
-      tbody.replaceChildren();
-      if(!Array.isArray(data)||!data.length){
-        const tr=document.createElement('tr'),c=celda('Todavía no has registrado solicitudes.');
-        c.colSpan=5;tr.appendChild(c);tbody.appendChild(tr);return;
+      const {respuesta,datos}=await request(ruta()+'/mios',{headers:headers()});
+      if(!respuesta.ok||!Array.isArray(datos))throw Error('No se pudieron consultar tus solicitudes.');
+      body.replaceChildren();
+      if(!datos.length){
+        const fila=document.createElement('tr'),c=crearCelda('Todavía no has enviado solicitudes.');
+        c.colSpan=5;fila.append(c);body.append(fila);return;
       }
-      for(const t of data){
-        const tr=document.createElement('tr');
-        tr.appendChild(celda(t.codigo),celda(t.titulo),celda(fecha(t.fechaRegistro)));
-        const st=celda(''),label=document.createElement('span');
-        label.className='estado-soporte';label.textContent=estado(t.estado);st.appendChild(label);tr.appendChild(st);
-        const action=celda(''),boton=document.createElement('button');
-        boton.className='btn-detalle';boton.type='button';boton.textContent='Seguimiento';
-        boton.addEventListener('click',()=>verHistorial(t.id,t.codigo));
-        action.appendChild(boton);tr.appendChild(action);tbody.appendChild(tr);
+      for(const item of datos){
+        const fila=document.createElement('tr');
+        fila.append(crearCelda(item.codigo),crearCelda(item.titulo),crearCelda(fecha(item.fechaRegistro)));
+        const columna=crearCelda(''),etiqueta=document.createElement('span');
+        etiqueta.className='estado-soporte';etiqueta.textContent=estado(item.estado);
+        columna.append(etiqueta);fila.append(columna);
+        const accion=crearCelda(''),boton=document.createElement('button');boton.type='button';
+        boton.className='btn-detalle';boton.textContent='Seguimiento';
+        boton.addEventListener('click',()=>verHistorial(item.id,item.codigo));
+        accion.append(boton);fila.append(accion);body.append(fila);
       }
     }catch(error){
-      tbody.replaceChildren();const tr=document.createElement('tr'),c=celda(error.message);
-      c.colSpan=5;tr.appendChild(c);tbody.appendChild(tr);
+      body.replaceChildren();const fila=document.createElement('tr'),c=crearCelda(error.message);
+      c.colSpan=5;fila.append(c);body.append(fila);
     }
   }
   async function verHistorial(id,codigo){
     const panel=$('detalleSeguimiento'),lista=$('pasosSeguimiento');
-    panel.hidden=false;lista.replaceChildren();
+    panel.hidden=false;lista.replaceChildren();panel.querySelector('h3').textContent='Seguimiento de '+codigo;
     try{
-      const {response,data}=await request('/api/incidentes/'+Number(id)+'/historial',{headers:headers()});
-      if(!response.ok)throw Error('No fue posible cargar el seguimiento.');
-      const encabezado=panel.querySelector('h3');encabezado.textContent='Seguimiento de '+codigo;
-      if(!Array.isArray(data)||!data.length){
-        const li=document.createElement('li');li.textContent='La solicitud está registrada; no hay actualizaciones documentadas.';lista.appendChild(li);return;
-      }
-      for(const h of data){
+      const {respuesta,datos}=await request(ruta()+'/'+Number(id)+'/historial',{headers:headers()});
+      if(!respuesta.ok||!Array.isArray(datos))throw Error('No se pudo consultar el historial.');
+      if(!datos.length){const li=document.createElement('li');li.textContent='Todavía no hay anotaciones de seguimiento.';lista.append(li);return;}
+      for(const paso of datos){
         const li=document.createElement('li');
-        li.textContent=fecha(h.fechaCambio)+' · '+estado(h.estadoNuevo)+' · '+h.comentario;
-        lista.appendChild(li);
+        li.textContent=fecha(paso.fechaCambio)+' · '+estado(paso.estadoNuevo)+' · '+paso.comentario;
+        lista.append(li);
       }
-    }catch(error){const li=document.createElement('li');li.textContent=error.message;lista.appendChild(li);}
+    }catch(error){const li=document.createElement('li');li.textContent=error.message;lista.append(li);}
   }
   $('loginForm').addEventListener('submit',async e=>{
-    e.preventDefault();status('Comprobando tus datos…');
+    e.preventDefault();status('Comprobando credenciales…');
     try{
-      const {response,data}=await request('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      const {respuesta,datos}=await request('/api/auth/login',{method:'POST',
+        headers:{'Content-Type':'application/json'},
         body:JSON.stringify({correo:$('correo').value.trim(),password:$('clave').value})});
-      if(!response.ok||!data.token)throw Error('No pudimos iniciar sesión. Comprueba tu correo y contraseña.');
-      token=data.token;$('loginArea').hidden=true;$('reportArea').hidden=false;
-      $('clave').value='';$('cuenta').textContent=data.correo||$('correo').value;
-      status('Sesión iniciada. Ya puedes informar tu problema.');
+      if(!respuesta.ok||!datos.token)throw Error('No fue posible iniciar sesión. Revisa tus credenciales.');
+      if(datos.rol!=='CLIENTE'&&!empleados.has(datos.rol))throw Error('Tu perfil no dispone de este centro de atención.');
+      token=datos.token;rol=datos.rol;tipoSolicitud=rol==='CLIENTE'?'RECLAMO':'INCIDENTE';
+      $('loginArea').hidden=true;$('reportArea').hidden=false;
+      $('clave').value='';$('cuenta').textContent=datos.correo||$('correo').value;
+      configurarFormulario();
+      status(rol==='CLIENTE'?'Tu reclamo será recibido por el restaurante.':'Tus incidentes serán recibidos por Soporte TI.');
       await cargarMisTickets();
-    }catch(e){status(e.message,true)}
+    }catch(error){status(error.message,true);}
   });
   $('ticketForm').addEventListener('submit',async e=>{
-    e.preventDefault();if(!token){status('Inicia sesión para continuar.',true);return;}
-    const button=$('enviar');button.disabled=true;status('Enviando tu solicitud…');
+    e.preventDefault();
+    if(!token||!tipoSolicitud){status('Inicia sesión.',true);return;}
+    const boton=$('enviar');boton.disabled=true;status('Registrando solicitud…');
     try{
-      const payload={titulo:$('titulo').value.trim(),moduloAfectado:$('modulo').value,
-        descripcion:$('descripcion').value.trim(),prioridad:'P3'};
-      const {response,data}=await request('/api/incidentes',{method:'POST',
+      const payload=tipoSolicitud==='RECLAMO'
+        ?{titulo:$('titulo').value.trim(),motivo:$('modulo').value,descripcion:$('descripcion').value.trim()}
+        :{titulo:$('titulo').value.trim(),moduloAfectado:$('modulo').value,descripcion:$('descripcion').value.trim(),prioridad:'P3'};
+      const {respuesta,datos}=await request(ruta(),{method:'POST',
         headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      if(!response.ok)throw Error(response.status===401?'Tu sesión terminó. Vuelve a ingresar.':
-        response.status===403?'Tu cuenta no tiene permiso para enviar solicitudes.':
-        'No se pudo registrar tu solicitud. Comprueba los datos e inténtalo de nuevo.');
-      $('ticketForm').reset();status('Tu solicitud '+(data.codigo||'')+' fue registrada. Conserva este código para realizar el seguimiento.');
+      if(!respuesta.ok)throw Error(respuesta.status===403?'Tu perfil no tiene permiso para este tipo de solicitud.':
+        respuesta.status===401?'La sesión caducó. Inicia sesión de nuevo.':
+        'No se pudo registrar la solicitud. Revisa los datos.');
+      $('ticketForm').reset();
+      status('Solicitud '+(datos.codigo||'')+' registrada en '+(tipoSolicitud==='RECLAMO'?'Atención del restaurante.':'Soporte TI.'));
       await cargarMisTickets();
-    }catch(e){status(e.message,true)}finally{button.disabled=false}
+    }catch(error){status(error.message,true);}finally{boton.disabled=false;}
   });
   $('refrescarMisTickets').addEventListener('click',cargarMisTickets);
   $('salir').addEventListener('click',()=>{
-    token='';$('reportArea').hidden=true;$('loginArea').hidden=false;
-    $('loginForm').reset();$('detalleSeguimiento').hidden=true;
-    $('misTickets').replaceChildren();status('Sesión cerrada.');
+    token='';rol='';tipoSolicitud='';
+    $('reportArea').hidden=true;$('loginArea').hidden=false;
+    $('loginForm').reset();$('detalleSeguimiento').hidden=true;$('misTickets').replaceChildren();
+    $('cabeceraAyuda').textContent='Centro de atención';
+    $('tituloAyuda').textContent='Cuéntanos qué ocurrió.';
+    status('Sesión cerrada.');
   });
 })();

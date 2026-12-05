@@ -85,7 +85,8 @@ const MODULOS = {
   categoriesAdmin:{titulo:'Administrar categorías',servicio:'Carta',descripcion:'Mantener almuerzos, cenas y bebidas.'},
   usersAdmin:{titulo:'Administrar usuarios',servicio:'Usuarios',descripcion:'Alta, permisos y baja lógica de usuarios.'},
   settings:{titulo:'Configuración del local',servicio:'ADM',descripcion:'Nombre, teléfono y logo.'},
-  incidentes:{titulo:'Gestión de incidentes',servicio:'Soporte',descripcion:'Atención, clasificación y seguimiento de solicitudes.'},
+  incidentes:{titulo:'Incidentes técnicos',servicio:'Soporte',descripcion:'Incidentes del software reportados por trabajadores.'},
+  reclamos:{titulo:'Reclamos de clientes',servicio:'Atención',descripcion:'Reclamos comerciales a cargo del restaurante.'},
   api:{titulo:'Laboratorio REST',servicio:'JSON',descripcion:'Inspecciona las respuestas de las API.'}
 };
 const PERFILES = {
@@ -115,6 +116,10 @@ const PERFILES = {
     permisos:'Puedes gestionar pedidos y reservas, consultar inventario y operar con los permisos heredados del sistema.'}
 };
 function tienePermiso(nodo) {
+  // El desarrollador nunca recibe los reclamos comerciales, incluso si
+  // posee permisos operativos ampliados dentro del laboratorio aislado.
+  if(rol==='SOPORTE_TI' && (nodo.dataset.module==='reclamos' ||
+      nodo.closest('#module-reclamos')))return false;
   const roles=(nodo.dataset.roles || '').split(',').map(x=>x.trim());
   return !nodo.dataset.roles || roles.includes(rol)
     || (soportePrivilegiado && roles.some(perfil=>perfil && perfil!=='CLIENTE'));
@@ -153,6 +158,10 @@ function iniciarPanel(){
   $('welcomeTitle').textContent=perfil.saludo;
   $('welcomeDescription').textContent=perfil.descripcion;
   $('permissionsText').textContent=perfil.permisos;
+  const enlaceReal=$('enlaceIncidentesReales');
+  if(enlaceReal)enlaceReal.hidden=!soportePrivilegiado;
+  const avisoPruebas=$('incSoloPruebas');
+  if(avisoPruebas)avisoPruebas.hidden=!soportePrivilegiado;
   document.querySelectorAll('[data-roles]').forEach(nodo=>{nodo.hidden=!tienePermiso(nodo);});
   const quick=$('quickActions');quick.replaceChildren();
   document.querySelectorAll('#sideNav [data-module]').forEach(button=>{

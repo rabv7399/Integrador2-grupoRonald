@@ -7,7 +7,8 @@
 (()=>{
   const rutasPermitidas=new Set([
     '/api/productos','/api/categorias','/api/mesas','/api/v1/pedidos',
-    '/api/v1/inventario','/api/v1/ventas/resumen','/api/incidentes'
+    '/api/v1/inventario','/api/v1/ventas/resumen','/api/incidentes',
+    '/api/reclamos' // Permiso denegado esperado para SOPORTE_TI (solo lectura).
   ]);
   const historico=[];
   const el=id=>document.getElementById(id);

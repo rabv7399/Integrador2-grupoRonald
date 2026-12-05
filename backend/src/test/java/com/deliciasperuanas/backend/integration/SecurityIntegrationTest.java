@@ -380,10 +380,10 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void clientesPuedenVerSoloSusIncidentesYNoGestionarLosAjenos() throws Exception {
+    void clientesNoPuedenConsultarNiGestionarIncidentesTecnicos() throws Exception {
         mockMvc.perform(get("/api/incidentes/mios")
                 .header("Authorization","Bearer "+tokenCliente))
-                .andExpect(status().isOk());
+                .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/incidentes")
                 .header("Authorization","Bearer "+tokenCliente))
                 .andExpect(status().isForbidden());
