@@ -7,12 +7,12 @@
   const el=id=>document.getElementById(id);
   const ruta='/api/incidentes';
   const casos=[
-    {id:'200',esperado:200,perfil:'ADMIN',descripcion:'Acceso administrativo autorizado'},
+    {id:'200',esperado:200,perfil:'SOPORTE_TI',descripcion:'Acceso administrativo autorizado'},
     {id:'401',esperado:401,perfil:'Sin autenticación',descripcion:'Solicitud sin JWT'},
     {id:'403',esperado:403,perfil:'CLIENTE',descripcion:'Acceso administrativo restringido'}
   ];
   const resultados={};
-  const esAdmin=()=>typeof rol!=='undefined' && rol==='ADMIN'
+  const esAdmin=()=>typeof rol!=='undefined' && rol==='SOPORTE_TI'
     && typeof token!=='undefined' && Boolean(token);
   const ahora=()=>new Date().toLocaleString('es-PE');
   let ocupado=false;
@@ -83,7 +83,7 @@
         const autorizado=await consultar(sesionAdmin,true);
         if(!esAdmin()||token!==sesionAdmin)return;
         registrar('200',autorizado.estado,autorizado.ms,autorizado.estado===200
-          ?'El servidor permitió el acceso a la cuenta ADMIN.'
+          ?'El servidor permitió el acceso a la cuenta SOPORTE_TI.'
           :'No se obtuvo HTTP 200; comprobar sesión y servicio.');
         const anonimo=await consultar('',false);
         if(!esAdmin()||token!==sesionAdmin)return;
@@ -136,7 +136,7 @@
         registrar('403',resultado.estado,resultado.ms,resultado.estado===403
           ?'Spring Security rechazó el acceso administrativo de CLIENTE.'
           :'El servidor no devolvió HTTP 403; revisar las reglas de autorización.');
-        el('segAviso').textContent='Prueba de permisos finalizada. La sesión ADMIN no se modificó.';
+        el('segAviso').textContent='Prueba de permisos finalizada. La sesión de soporte TI no se modificó.';
       }finally{bloquear(false);}
     });
 
