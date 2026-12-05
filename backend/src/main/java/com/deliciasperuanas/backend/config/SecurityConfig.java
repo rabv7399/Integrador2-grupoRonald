@@ -139,6 +139,10 @@ public class SecurityConfig {
                                 "/api/productos/**"
                         ).hasRole("ADMIN")
 
+                        // Soporte consulta mesas sin poder modificarlas.
+                        .requestMatchers(HttpMethod.GET, "/api/mesas/**")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA", "SOPORTE_TI")
+
                         // Mesas
                         .requestMatchers(
                                 "/api/mesas/**"
@@ -161,7 +165,7 @@ public class SecurityConfig {
 
                         // APF3 SOA: lectura interna de porciones, ajustes solo por ADMIN
                         .requestMatchers(HttpMethod.GET, "/api/v1/inventario", "/api/v1/inventario/**")
-                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA", "SOPORTE_TI")
 
                         .requestMatchers(HttpMethod.PATCH,"/api/v1/inventario/*/salida")
                         .hasAnyRole("ADMIN","SUPERVISOR","CAJA")
@@ -201,7 +205,11 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA", "CLIENTE")
 
                         .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/**")
-                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA", "COCINERO", "CLIENTE")
+                        .hasAnyRole("ADMIN", "OPERADOR", "MOZO", "SUPERVISOR", "CAJA", "COCINERO", "CLIENTE", "SOPORTE_TI")
+
+                        // Resumen financiero solo lectura para diagnóstico técnico.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ventas/resumen")
+                        .hasAnyRole("ADMIN", "SUPERVISOR", "CAJA", "SOPORTE_TI")
 
                         // S06 ventas y comprobante interno
                         .requestMatchers("/api/v1/ventas/**")
