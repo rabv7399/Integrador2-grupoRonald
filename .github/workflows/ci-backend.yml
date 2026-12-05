@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop, apf3-ci, feature/integracion-frontend-soa-integrador2]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, feature/integracion-frontend-soa-integrador2]
   workflow_dispatch:
 
 permissions:
